@@ -1,0 +1,11 @@
+export type ShareItem = { key: string; label: string };
+export type ShareRow = { key: string; title: string; items: ShareItem[]; more: boolean };
+type Room = { id: string; name: string; twin_of?: string | null };
+type Night = { day: string; rooms: string[] };
+export declare const SHARE_CATEGORY: string;
+export declare function spread<T>(items: T[], count: number): T[];
+export declare function rangeLabel(from: string, to: string): string;
+export declare function hourRows(days: Array<{ day: string; labels: string[] }>, perDay?: number): ShareRow[];
+export declare function roomRows(nights: Night[], rooms: Room[], minNights?: number, limit?: number): ShareRow[];
+export declare function weekendRows(nights: Night[], rooms: Room[], limit?: number): ShareRow[];
+export declare function shareText(options: { heading: string; detail?: string; rows: ShareRow[]; bookingUrl?: string; phone?: string; businessName?: string; reserve?: string }): string;

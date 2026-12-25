@@ -1,0 +1,10 @@
+export function messageFingerprint(sender: string | null | undefined, body: string | null | undefined): string;
+export const WAIT_CODES: Set<string>;
+export const DAILY_LIMIT_CODES: Set<string>;
+export const BUSY_CODES: Set<string>;
+export const MAX_AI_ATTEMPTS: number;
+export function retryPlan(code: string, attempts: number, now?: Date): { retryAt: string | null; attempts: number; giveUp: boolean };
+export function parseJsonObject(raw: string | null | undefined): Record<string, unknown> | null;
+export type TriageResult = { categories: string[]; summary: string; reason: string; action: string; priority: number; needsOwner: boolean; needsReply: boolean };
+export function parseTriageResults(raw: string | null | undefined, ids: string[]): Map<string, TriageResult>;
+export { baseSubject } from "./conversation.mjs";

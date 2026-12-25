@@ -1,0 +1,21 @@
+export type ConversationRow = {
+  id: string; channel: string; sender?: string | null; subject?: string | null; source_thread_id?: string | null; category_keys?: string[] | null;
+  received_at?: string | null; updated_at?: string | null; status?: string | null; reply_status?: string | null; reply_draft?: string | null;
+  last_error_code?: string | null; ai_paused?: boolean; last_analyzed_at?: string | null; needs_ai_reply?: boolean;
+};
+export type ConversationState = "open" | "noise" | "done";
+export type ConversationStatus = "failed" | "planned" | "missing" | "decision" | "ready" | "paused" | "ai" | "waiting" | "noise" | "answered" | "closed";
+export type Conversation<Row> = { key: string; messages: Row[]; latest: Row; open: Row[]; state: ConversationState; target: Row; draft: Row | null };
+export function baseSubject(subject: string | null | undefined): string;
+export function threadKey(item: ConversationRow): string;
+export function conversationKey(item: ConversationRow): string;
+export function isDoneCase(item: { status?: string | null; reply_status?: string | null }): boolean;
+export function byTime(left: { id: string; received_at?: string | null; updated_at?: string | null }, right: { id: string; received_at?: string | null; updated_at?: string | null }): number;
+export function groupConversations<Row extends ConversationRow>(items: Row[] | null | undefined): Conversation<Row>[];
+export function aiWork(item: ConversationRow): "" | "read" | "write";
+export function conversationStatus<Row extends ConversationRow>(group: Conversation<Row>, options?: { planned?: Set<string>; reading?: boolean }): ConversationStatus;
+export function onePerConversation<Row extends ConversationRow>(rows: Row[] | null | undefined): Row[];
+export function learnedSenders(events: Array<{ sender?: string | null; before?: unknown; after?: unknown }> | null | undefined): { spam: Set<string>; trusted: Set<string> };
+export function answeredWith<Row extends ConversationRow>(item: ConversationRow, rows: Row[] | null | undefined): Row[];
+export function pausedThreads(events: Array<{ item?: ConversationRow | null; after?: unknown }> | null | undefined): Set<string>;
+export function draftTurn(item: ConversationRow, rows: ConversationRow[] | null | undefined): "now" | "later" | "wait";

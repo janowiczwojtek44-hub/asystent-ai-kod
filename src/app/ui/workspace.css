@@ -1,0 +1,298 @@
+/* ==========================================================================
+   Wspólne części zakładek (ws-): pasek z zakładkami i przyciskami, karty z częściami,
+   siatki kafli i okna wysuwane z boku. Każda zakładka składa z nich własny układ.
+   Lista obok szczegółów (ws-split) jest tylko w Skrzynce. Tam karta wypełnia ekran,
+   a obie strony przewijają się osobno; na telefonie są na zmianę.
+   ========================================================================== */
+.ws { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 14px; min-width: 0; }
+.ws > * { min-width: 0; }
+.ws :is(h2, h3, h4) { text-wrap: balance; }
+
+@media (min-width: 861px) {
+  .main-area:has(.ws-split) { display: flex; flex-direction: column; height: max(100dvh, 600px); }
+  .main-area:has(.ws-split) > * { flex: none; }
+  .main-area:has(.ws-split) .content { display: flex; flex: 1 1 auto; flex-direction: column; box-sizing: border-box; width: 100%; min-height: 0; padding-bottom: 28px; }
+  .main-area:has(.ws-split) .content > * { flex: none; }
+  .main-area .ws:has(.ws-split) { display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; }
+  .main-area .ws:has(.ws-split) > * { flex: none; }
+  .main-area .ws > .ws-split, .main-area .ws > .ws:has(.ws-split) { flex: 1 1 auto; min-height: 0; }
+}
+/* Panel obok treści potrzebuje więcej miejsca. Gdy go brakuje, schodzi pod treść i przewija się cała strona. */
+@media (min-width: 861px) and (max-width: 1080px) {
+  .main-area:has(.ws-split.is-side) { display: block; height: auto; }
+  .main-area:has(.ws-split.is-side) .content { display: block; padding-bottom: var(--dock-space); }
+  .main-area .ws:has(.ws-split.is-side) { display: grid; }
+}
+
+/* ---------- Pasek nad kartą ---------- */
+.ws-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; min-width: 0; min-height: 46px; }
+.ws-bar > .ui-tabs { flex: 0 1 auto; min-width: 0; margin-bottom: 0; }
+.ws-lead { flex: 1 1 320px; min-width: 0; margin: 0; color: var(--ink-2); font-size: 14.5px; line-height: 1.5; text-wrap: pretty; }
+.ws-tools { display: flex; align-items: center; gap: 4px; margin-left: auto; }
+.ws-tool { display: inline-flex; align-items: center; gap: 7px; min-height: 38px; padding: 0 13px; border: 0; border-radius: 99px; color: var(--ink-2); background: none; font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap; cursor: pointer; }
+.ws-tool:hover:not(:disabled) { color: var(--ink); background: var(--hover-soft); }
+.ws-tool:is([aria-pressed="true"], [aria-expanded="true"]) { color: var(--accent-ink); background: var(--accent-soft); }
+.ws-tool:disabled { cursor: default; opacity: .75; }
+.ws-tools :is(.primary-button, .ui-button--primary) { width: auto; min-height: 40px; margin-left: 6px; }
+.app-icon.is-spinning { animation: ws-spin 1.1s linear infinite; }
+@keyframes ws-spin { to { rotate: 360deg; } }
+
+.ws-note { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 14px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface-2); }
+.ws-note p { flex: 1 1 320px; margin: 0; color: var(--ink-2); font-size: 13.5px; line-height: 1.5; }
+.ws-alert { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; padding: 14px 16px; border: 1px solid color-mix(in srgb, #c9821f 45%, transparent); border-radius: var(--radius-card); background: color-mix(in srgb, #c9821f 12%, var(--surface)); }
+.ws-alert p { flex: 1 1 320px; margin: 0; color: var(--ink); font-size: 14px; line-height: 1.5; }
+.ws-alert .primary-button { width: auto; }
+
+/* ---------- Karta: lista i szczegóły ---------- */
+.ws-split { display: grid; grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); min-width: 0; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--surface); }
+/* Lista ustawień jest krótsza niż lista rozmów, więc oddaje miejsce treści. */
+/* Główna praca po lewej, a po prawej panel z tym, co jej pomaga. */
+.ws-split.is-side { grid-template-columns: minmax(0, 1fr) 296px; }
+.ws-split.is-half { grid-template-columns: minmax(0, 1fr) minmax(340px, 420px); }
+.ws-split.is-side:not(:has(> .ws-side > *)) { grid-template-columns: minmax(0, 1fr); }
+.ws-main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.ws-side { min-width: 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; border-left: 1px solid var(--line); }
+.ws-side:empty { display: none; }
+/* Dwie równe kolumny ustawień z linią pośrodku. */
+.ws-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ws-column { display: grid; align-content: start; gap: 22px; min-width: 0; padding: 20px 22px 26px; }
+.ws-column + .ws-column { border-left: 1px solid var(--line); }
+/* Karta bez listy: jeden zwykły blok w tym samym stylu. */
+.ws-card { overflow: clip; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--surface); }
+
+.ws-list { display: flex; flex-direction: column; min-width: 0; min-height: 0; border-right: 1px solid var(--line); }
+.ws-list-head { display: flex; flex-wrap: wrap; gap: 8px; flex: 0 0 auto; padding: 12px; border-bottom: 1px solid var(--line); }
+.ws-list-head > * { min-width: 0; }
+.ws-list-head select { flex: 0 0 auto; width: auto; max-width: 60%; min-height: 38px; }
+.ws-search { flex: 1 1 96px; min-height: 38px; }
+.ws-list-head .ws-chips { flex: 1 0 100%; }
+.ws-list-head .ws-chips button { padding: 0 11px; }
+.ws-list-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+
+.ws-chips { display: flex; gap: 6px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.ws-chips::-webkit-scrollbar { display: none; }
+.ws-chips :is(button, a) { display: inline-flex; align-items: center; gap: 7px; flex: 0 0 auto; min-height: 32px; padding: 0 12px; border: 1px solid var(--line); border-radius: 99px; color: var(--ink-2); background: var(--surface); font-size: 13px; font-weight: 600; text-decoration: none; white-space: nowrap; cursor: pointer; }
+.ws-chips :is(button, a):hover { color: var(--ink); background: var(--hover-soft); }
+.ws-chips .active { color: var(--ink); border-color: var(--accent); background: var(--accent-soft); }
+.ws-dot { display: inline-block; flex: 0 0 auto; width: 8px; height: 8px; border-radius: 50%; }
+.ws-dot.big { width: 12px; height: 12px; }
+
+.ws-group > h3 { margin: 0; padding: 12px 16px 5px; color: var(--ink-3); font-size: 12.5px; font-weight: 650; }
+.ws-row { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; width: 100%; padding: 12px 16px; border: 0; background: none; color: inherit; text-align: left; text-decoration: none; cursor: pointer; transition: background-color 120ms ease; }
+.ws-row + .ws-row::before { content: ""; position: absolute; top: 0; right: 16px; left: 68px; height: 1px; background: var(--line); }
+/* Bez awatara linia zaczyna się tam, gdzie tekst. */
+.ws-row.is-plain { grid-template-columns: minmax(0, 1fr); }
+.ws-row.is-plain + .ws-row.is-plain::before { left: 16px; }
+.ws-row:is(button, a, label):hover { background: var(--hover-soft); }
+.ws-row.active { background: var(--accent-soft); }
+.ws-row:is(.active, :hover)::before, .ws-row:is(.active, :hover) + .ws-row::before { opacity: 0; }
+.ws-row:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -3px; border-radius: 14px; }
+.ws-row:not(button, a, label) { cursor: default; }
+.ws-row-main { display: grid; align-content: center; gap: 3px; min-width: 0; }
+.ws-row-top { display: flex; align-items: baseline; gap: 7px; min-width: 0; }
+.ws-row-top strong { overflow: hidden; flex: 0 1 auto; min-width: 0; color: var(--ink); font-size: 14.5px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.ws-row-top :is(time, .ws-row-time) { flex: 0 0 auto; margin-left: auto; color: var(--ink-3); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.ws-row-count { flex: 0 0 auto; color: var(--ink-3); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.ws-row-subject { overflow: hidden; color: var(--ink); font-size: 13.5px; text-overflow: ellipsis; white-space: nowrap; }
+.ws-row-text { display: -webkit-box; overflow: hidden; color: var(--ink-2); font-size: 13.5px; line-height: 1.45; overflow-wrap: anywhere; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.ws-row-subject + .ws-row-text { -webkit-line-clamp: 1; }
+.ws-row-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; margin-top: 2px; color: var(--ink-3); font-size: 12.5px; }
+.ws-row-kind { display: inline-flex; align-items: center; gap: 6px; overflow: hidden; min-width: 0; white-space: nowrap; }
+.ws-row-kind .ws-dot { width: 7px; height: 7px; }
+.ws-older { display: block; width: 100%; min-height: 48px; border: 0; border-top: 1px solid var(--line); color: var(--accent-ink); background: none; font-size: 13.5px; font-weight: 650; cursor: pointer; }
+.ws-older:hover:not(:disabled) { background: var(--hover-soft); }
+
+/* Stan jednym zdaniem: niebieski „możesz działać”, bursztyn „czeka na Ciebie”, czerwony „nie wyszło”. */
+.ws-state { flex: 0 0 auto; color: var(--ink-3); font-size: 12.5px; font-weight: 600; }
+.ws-state:is(.is-ready, .is-planned) { color: var(--accent-ink); }
+.ws-state.is-ok { color: var(--ok); }
+.ws-state:is(.is-missing, .is-decision, .is-wait) { color: var(--warn); }
+.ws-state:is(.is-failed, .is-error) { color: var(--danger); }
+.ws-pill { display: inline-flex; align-items: center; gap: 5px; min-height: 20px; padding: 0 8px; border-radius: 99px; color: var(--ink-2); background: color-mix(in srgb, var(--ink-3) 13%, transparent); font-size: 12px; font-weight: 650; white-space: nowrap; }
+.ws-pill.accent { color: var(--accent-ink); background: var(--accent-soft); }
+.ws-pill.warn { color: var(--warn); background: var(--warn-bg); }
+
+.ws-avatar { position: relative; display: inline-grid; place-items: center; flex: 0 0 auto; width: 40px; height: 40px; border-radius: 50%; color: var(--ch, var(--ink-2)); background: color-mix(in srgb, var(--ch, var(--ink-3)) 14%, var(--surface)); font-size: 13px; font-weight: 750; letter-spacing: -.02em; }
+.ws-avatar-badge { position: absolute; right: -1px; bottom: -1px; width: 12px; height: 12px; border: 2px solid var(--surface); border-radius: 50%; background: var(--ch); }
+.ws-avatar:is(.is-ok, .is-ready) { --ch: var(--ok); }
+.ws-avatar.is-accent { --ch: var(--accent-ink); }
+.ws-avatar.is-wait { --ch: var(--warn); }
+.ws-avatar.is-error { --ch: var(--danger); }
+
+/* ---------- Szczegóły ---------- */
+.ws-detail { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.ws-empty { display: grid; justify-items: center; gap: 4px; margin: 0; padding: 48px 20px; color: var(--ink-3); text-align: center; font-size: 13.5px; line-height: 1.5; }
+.ws-empty strong { color: var(--ink); font-size: 14.5px; }
+.ws-empty p { max-width: 38ch; margin: 0; }
+.ws-empty > :is(button, a, div) { margin-top: 10px; }
+.ws-choice { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.ws-choice > * { width: auto; }
+.ws-pane { display: flex; flex: 1 1 auto; flex-direction: column; min-width: 0; min-height: 0; }
+.ws-pane[hidden] { display: none; }
+.ws-head { display: flex; align-items: center; gap: 12px; flex: 0 0 auto; min-width: 0; min-height: 66px; padding: 12px 18px; border-bottom: 1px solid var(--line); }
+.ws-head-who { flex: 1 1 auto; min-width: 0; }
+.ws-head-who h2 { overflow: hidden; margin: 0; font-size: 16.5px; letter-spacing: -.01em; text-overflow: ellipsis; white-space: nowrap; }
+.ws-head-who p { overflow: hidden; margin: 1px 0 0; color: var(--ink-3); font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+.ws-head-actions { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+.ws-head-actions :is(.secondary-button, .primary-button, .ui-button) { min-height: 36px; padding: 0 13px; font-size: 13.5px; }
+.ws-back, .is-phone-only { display: none !important; }
+.ws-icon-button { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; color: var(--ink-2); background: none; cursor: pointer; }
+.ws-icon-button:hover, .ws-icon-button[aria-expanded="true"] { color: var(--ink); background: var(--hover-soft); }
+.ws-menu { position: relative; }
+.ws-menu-list { position: absolute; top: calc(100% + 6px); right: 0; z-index: 20; display: grid; gap: 2px; width: 290px; padding: 6px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); box-shadow: 0 18px 44px rgba(8, 20, 16, .2); animation: ws-menu 180ms ease-out; transform-origin: top right; }
+@keyframes ws-menu { from { opacity: 0; scale: .96; } }
+.ws-menu-list > * { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 42px; padding: 8px 12px; border: 0; border-radius: 12px; color: var(--ink); background: none; font-size: 14px; font-weight: 500; text-align: left; text-decoration: none; cursor: pointer; }
+.ws-menu-list > *:hover:not(:disabled) { background: var(--hover-soft); }
+.ws-menu-list > *:disabled { opacity: .5; cursor: default; }
+.ws-menu-list .danger-text { color: var(--danger); }
+.ws-menu-list small { display: block; margin-top: 1px; color: var(--ink-3); font-size: 12.5px; font-weight: 500; line-height: 1.35; }
+.ws-menu-select select { flex: 1 1 auto; width: auto; min-width: 0; min-height: 34px; margin-left: auto; padding: 0 28px 0 10px; font-size: 13.5px; }
+
+.ws-body { display: flex; flex: 1 1 auto; flex-direction: column; gap: 22px; min-height: 0; padding: 20px 22px 26px; overflow-y: auto; overscroll-behavior: contain; }
+.ws-body > * { flex: 0 0 auto; min-width: 0; }
+/* Ukryte pola przełączników są pozycjonowane: bez tego wystawałyby poza przewijaną część i wydłużały stronę. */
+.ws-body, .ws-side, .ws-list-scroll { position: relative; }
+/* Części jednego ekranu dzieli powietrze i linia, a nie kolejne ramki. */
+.ws-block { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.ws-block + .ws-block { padding-top: 22px; border-top: 1px solid var(--line); }
+.ws-block > header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 14px; }
+.ws-block > header h3, .ws-block > h3 { margin: 0; color: var(--ink); font-size: 15.5px; font-weight: 650; }
+.ws-block > header p { flex: 1 0 100%; padding-right: max(0px, 100% - 68ch); margin: 0; color: var(--ink-2); font-size: 13.5px; line-height: 1.5; }
+.ws-text { max-width: 72ch; margin: 0; color: var(--ink-2); font-size: 14px; line-height: 1.55; }
+/* Dawne karty i sekcje są tu zwykłymi częściami ekranu, bez ramek w ramce. */
+:is(.ws-body, .ws-column) :is(.ui-section-body, .panel, .settings-card, .suggestion-settings) { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+:is(.ws-body, .ws-column) > .ui-section > header h2 { font-size: 15.5px; font-weight: 650; }
+:is(.ws-body, .ws-column) > .ui-section + .ui-section { padding-top: 22px; border-top: 1px solid var(--line); }
+:is(.ws-body, .ws-column) > .ui-section { gap: 14px; }
+@media (min-width: 1000px) {
+  .ws-body.is-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 22px 36px; }
+  .ws-body.is-columns > .ui-section + .ui-section { padding-top: 0; border-top: 0; }
+}
+/* Rzędy w szczegółach sięgają krawędzi bloku i mają własne zaokrąglenie po najechaniu. */
+.ws-rows { display: grid; margin: 0 -12px; padding: 0; list-style: none; }
+.ws-rows .ws-row { padding-inline: 12px; border-radius: 14px; }
+.ws-rows .ws-row + .ws-row::before { right: 12px; left: 64px; }
+.ws-rows .ws-row.is-plain + .ws-row.is-plain::before { left: 12px; }
+
+.ws-brief { display: grid; gap: 6px; max-width: 72ch; padding: 12px 15px; border-radius: 16px; background: var(--accent-soft); }
+.ws-brief p { margin: 0; color: var(--ink); font-size: 14px; line-height: 1.5; }
+.ws-brief strong { margin-right: 7px; color: var(--accent-ink); font-weight: 700; }
+.ws-dock { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; flex: 0 0 auto; max-height: 62%; overflow-y: auto; padding: 13px 18px 15px; border-top: 1px solid var(--line); background: var(--surface); }
+/* Stopka z jednym przyciskiem: po lewej, co się stanie, po prawej „Zapisz”. */
+.ws-dock.is-save { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+.ws-dock.is-save > p { margin: 0; color: var(--ink-2); font-size: 13.5px; line-height: 1.45; }
+.ws-dock.is-save > div { display: flex; align-items: center; gap: 8px; }
+.ws-problem { flex: 0 0 auto; margin: 0; padding: 10px 18px; border-top: 1px solid var(--line); color: var(--danger); background: color-mix(in srgb, var(--danger) 8%, var(--surface)); font-size: 14px; line-height: 1.5; }
+.ws-problem a { color: inherit; font-weight: 650; text-decoration: underline; }
+
+@media (max-width: 1180px) {
+  .ws-split { grid-template-columns: minmax(270px, 320px) minmax(0, 1fr); }
+  .ws-head-actions .is-wide-only { display: none; }
+  .ws-menu-list .is-phone-only { display: flex !important; }
+}
+@media (max-width: 1080px) {
+  .ws-split.is-side { display: flex; flex-direction: column; overflow: clip; }
+  .ws-side { overflow: visible; border-top: 1px solid var(--line); border-left: 0; }
+  .ws-columns { grid-template-columns: minmax(0, 1fr); }
+  .ws-column { padding-bottom: 22px; }
+  .ws-column + .ws-column { border-top: 1px solid var(--line); border-left: 0; }
+}
+@media (max-width: 860px) {
+  .ws-column { padding: 16px 14px 20px; }
+  .ws-bar { gap: 6px; min-height: 0; }
+  .ws-bar > .ui-tabs { flex: 1 1 100%; }
+  .ws-tools { flex: 1 1 100%; gap: 8px; margin: 0; }
+  .ws-tools:empty { display: none; }
+  .ws-tools :is(.primary-button, .ui-button--primary) { order: -1; flex: 1 1 auto; min-height: var(--touch); margin: 0; }
+  .ws-tool { justify-content: center; min-width: 48px; min-height: var(--touch); border: 1px solid var(--line); background: var(--surface); }
+  .ws-tools:has(.primary-button) .ws-tool { padding: 0; }
+  .ws-tools:has(.primary-button) .ws-tool span:not(.app-icon) { display: none; }
+  .ws-split:not(.is-side) { display: block; overflow: visible; }
+  .ws-list { border-right: 0; }
+  .ws-list-scroll { overflow: visible; }
+  .ws-list-scroll .ws-row:last-child { border-radius: 0 0 var(--radius-card) var(--radius-card); }
+  .ws-group:not(:last-child) .ws-row:last-child { border-radius: 0; }
+  .ws-detail { display: none; }
+  .ws-split.is-open .ws-list { display: none; }
+  .ws-split.is-open .ws-detail { display: flex; min-height: calc(100dvh / var(--ui-zoom, 1) - var(--topbar-h, 60px) - 40px); }
+  .ws-back { display: grid !important; place-items: center; flex: 0 0 auto; width: 38px; height: 38px; margin: 0 -6px 0 -8px; padding: 0; border: 0; border-radius: 50%; color: var(--accent-ink); background: none; cursor: pointer; }
+  /* Czyja to karta i powrót do listy są zawsze pod ręką, tuż pod nagłówkiem. */
+  .ws-head { position: sticky; top: var(--topbar-h, 60px); z-index: 4; gap: 10px; min-height: 58px; padding: 9px 14px; border-radius: var(--radius-card) var(--radius-card) 0 0; background: var(--surface); }
+  .ws-head > .ws-avatar { display: none; }
+  .ws-icon-button { width: var(--touch); height: var(--touch); }
+  .ws-menu-list { width: min(300px, calc(100vw - 32px)); }
+  .ws-menu-list > * { min-height: 48px; }
+  .ws-body { gap: 20px; padding: 16px 14px 20px; overflow: visible; }
+  .ws-dock { position: sticky; bottom: 0; z-index: 3; max-height: none; overflow: visible; padding: 12px 14px; border-radius: 0 0 var(--radius-card) var(--radius-card); background: color-mix(in srgb, var(--surface) 94%, transparent); backdrop-filter: blur(12px); }
+  .ws-dock.is-save > p { font-size: 12.5px; }
+  /* Lista i szczegóły są tu na zmianę, więc na liście nic nie jest „otwarte”. */
+  .ws-split:not(.is-open) .ws-row.active { background: none; }
+  /* Otwarte szczegóły zajmują cały telefon: pasek i uwagi wracają razem z listą. */
+  .ws:has(> .ws-split.is-open) > :is(.ws-bar, .ws-note, .ws-alert, .ws-lead) { display: none; }
+}
+
+/* ==========================================================================
+   Zakładki poza Skrzynką: siatki, kartoteki i części oddzielone linią, jak w Statystykach.
+   Otwarta rzecz wysuwa się w panelu (ui/drawer.tsx), a pod spodem zostaje cała zakładka.
+   ========================================================================== */
+.ui-sheet-panel.is-pane { display: flex; flex-direction: column; }
+.is-pane .ws-head { min-height: 76px; padding: 16px 18px 16px 22px; }
+.is-pane .ws-head-who h2 { font-size: 18px; }
+.is-pane .ws-head .ui-sheet-close { margin: 0; }
+.is-pane .ws-body { padding: 22px 22px 28px; }
+.is-pane .ws-dock { padding: 14px 22px calc(14px + env(safe-area-inset-bottom)); }
+@media (min-width: 761px) { .ui-sheet-panel.is-pane { width: min(720px, calc(100% - 24px)); } }
+@media (max-width: 860px) {
+  .is-pane .ws-head { position: static; min-height: 66px; padding: 14px 14px 12px 16px; border-radius: 0; }
+  .is-pane .ws-head > .ws-avatar { display: inline-grid; }
+  .is-pane .ws-body { padding: 18px 16px 24px; overflow-y: auto; }
+  .is-pane .ws-dock { position: static; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); border-radius: 0; background: var(--surface); }
+}
+/* Czynności nie mieszczą się na telefonie obok nazwiska: dostają własny rząd. */
+@media (max-width: 560px) {
+  .is-pane .ws-head:has(.ws-head-actions .primary-button) { flex-wrap: wrap; }
+  .is-pane .ws-head:has(.ws-head-actions .primary-button) .ws-head-actions { order: 9; flex: 1 0 100%; }
+  .is-pane .ws-head-actions > .primary-button { flex: 1 1 auto; min-height: var(--touch); }
+}
+
+/* Część karty: 20 px powietrza i linia, tak samo jak w Statystykach. */
+.ws-part { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; min-width: 0; padding: 20px 22px 24px; }
+.ws-card > * + .ws-part { border-top: 1px solid var(--line); }
+.ws-part-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 16px; }
+.ws-part h2, .ws-section > h2, .ws-section-head h2 { margin: 0; color: var(--ink); font-size: 16.5px; font-weight: 650; line-height: 1.3; letter-spacing: -.01em; }
+.ws-part-head p { flex: 1 0 100%; padding-right: max(0px, 100% - 72ch); margin: 0; color: var(--ink-2); font-size: 14px; line-height: 1.5; text-wrap: pretty; }
+/* Ustawienia: po lewej, o co chodzi, po prawej pola. */
+@media (min-width: 1000px) {
+  .ws-part.is-setting { grid-template-columns: minmax(200px, 280px) minmax(0, 1fr); gap: 14px 48px; padding: 24px 22px 28px; }
+  .ws-part.is-setting > .ws-part-head { align-content: start; }
+}
+/* Grupa siatki z nagłówkiem na tle strony. */
+.ws-section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-width: 0; }
+.ws-section + .ws-section { margin-top: 12px; }
+.ws-section > h2 { padding-left: 2px; }
+:is(.ws-section, .ws-section-head > div) > h2 span { margin-left: 7px; color: var(--ink-3); font-weight: 500; }
+@media (max-width: 860px) { .ws-part { padding: 18px 14px 20px; } }
+
+/* Siatka kart do otwierania. Co jest w środku, decyduje zakładka: kartka oferty, podgląd posta, notatka albo konto. */
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(252px, 100%), 1fr)); gap: 12px; }
+.tile { position: relative; display: flex; flex-direction: column; align-items: stretch; gap: 6px; min-width: 0; padding: 16px 18px; border: 1px solid var(--line); border-radius: var(--radius-card); color: var(--ink-2); background: var(--surface); font-size: 14px; line-height: 1.5; text-align: left; text-decoration: none; cursor: pointer; transition: background-color 160ms ease, border-color 160ms ease; }
+.tile:hover { border-color: var(--line-strong); background: var(--hover-soft); }
+.tile:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.tile strong { color: var(--ink); font-size: 16px; font-weight: 650; line-height: 1.3; letter-spacing: -.01em; }
+.ws-section > .text-button { justify-self: start; width: auto; min-height: 36px; }
+
+/* Nagłówek grupy razem z szukaniem i przyciskiem. */
+.ws-section-head { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 16px; }
+.ws-section-head > div { flex: 1 1 340px; }
+.ws-section-head p { max-width: 70ch; margin: 3px 0 0; color: var(--ink-2); font-size: 14px; line-height: 1.5; }
+.ws-section-head > .secondary-button { width: auto; }
+.ws-find { flex: 0 1 300px; width: 100%; max-width: 380px; min-height: 42px; }
+.ws-card-foot { margin: 0; padding: 12px 22px 14px; border-top: 1px solid var(--line); color: var(--ink-3); font-size: 13px; line-height: 1.5; }
+@media (max-width: 860px) {
+  .ws-find { flex-basis: 100%; max-width: none; min-height: var(--touch); }
+  .ws-card-foot { padding: 12px 14px 14px; }
+}
+.ws > .ws-card + .ws-section { margin-top: 10px; }
+
+/* Miejsce, do którego prowadzi link, ma się zatrzymać pod paskiem, a nie za nim. */
+.ws-part[id], .ws-section[id], .ws-card[id], .help-faq[id] { scroll-margin-top: calc(var(--topbar-h, 60px) + 14px); }

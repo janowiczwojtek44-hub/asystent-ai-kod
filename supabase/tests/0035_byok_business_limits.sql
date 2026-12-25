@@ -1,0 +1,21 @@
+begin;
+set local search_path=public,extensions,pg_temp;
+create temp table byok_limits_fixture(user_id uuid primary key,organization_id uuid,package_id uuid);
+insert into byok_limits_fixture(user_id) values(gen_random_uuid());
+insert into auth.users(id,aud,role,email,encrypted_password,email_confirmed_at,raw_app_meta_data,raw_user_meta_data,created_at,updated_at)
+select user_id,'authenticated','authenticated','byok-limit-'||user_id::text||'@test.invalid','',now(),'{}'::jsonb,'{}'::jsonb,now(),now() from byok_limits_fixture;
+update byok_limits_fixture f set organization_id=m.organization_id from public.organization_members m where m.user_id=f.user_id;
+insert into public.system_admins(user_id,note) select user_id,'BYOK pgTAP fixture' from byok_limits_fixture;
+update public.system_ai_platform_budget set monthly_budget_usd=null where singleton;
+grant select,update on byok_limits_fixture to service_role;
+select plan(5);
+select set_config('request.jwt.claim.role','service_role',true);
+set local role service_role;
+select lives_ok(format('select public.set_system_admin_customer_ai_limits(%L::uuid,%L::uuid,%L::uuid,5,100,100000,1000000,null,now()-interval ''1 minute'',null)',(select user_id from byok_limits_fixture),(select organization_id from byok_limits_fixture),(select user_id from byok_limits_fixture)),'BYOK business request/token limits do not require platform spend pricing or budget');
+select lives_ok(format('update byok_limits_fixture set package_id=public.create_system_admin_package(%L,%L,%L,%L::text[],5,100,100000,1000000,null)',(select user_id from byok_limits_fixture),'byok-free-pgtest','BYOK Free Package','{}'),'a quota-only customer package can be created without platform billing configuration');
+select lives_ok(format('select public.record_system_admin_payment(%L,%L,null,%L,0,''PLN'',''pgTAP BYOK fixture'',now(),now()+interval ''1 day'')',(select user_id from byok_limits_fixture),(select organization_id from byok_limits_fixture),(select package_id from byok_limits_fixture)),'a quota-only package can be assigned after payment confirmation without platform AI budget');
+select throws_ok(format('select public.set_system_admin_customer_ai_limits(%L::uuid,%L::uuid,%L::uuid,null,null,null,null,1,now(),null)',(select user_id from byok_limits_fixture),(select organization_id from byok_limits_fixture),(select user_id from byok_limits_fixture)),'22023','Configure platform AI budget and model pricing before setting a cost limit','monetary cost limits remain blocked until platform budget and pricing are configured');
+reset role;
+select ok((select daily_request_limit=5 and monthly_request_limit=100 and monthly_cost_limit_usd is null from public.user_ai_limits where organization_id=(select organization_id from byok_limits_fixture) and user_id=(select user_id from byok_limits_fixture)),'business limits are saved without a fictitious cost cap');
+select * from finish();
+rollback;

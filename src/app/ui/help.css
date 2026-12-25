@@ -1,0 +1,104 @@
+/* Pomoc: przycisk w górnym pasku, przewodnik z podświetleniem, dymki „i”, strona Pomoc. */
+
+/* Przycisk „Pomoc” */
+.help-button { position: relative; }
+.help-button > summary { display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 16px 0 8px; border-radius: 999px; background: var(--chip); color: var(--ink); font-size: 14px; font-weight: 600; cursor: pointer; list-style: none; }
+.help-button > summary::-webkit-details-marker { display: none; }
+.help-button > summary:hover { background: color-mix(in srgb, var(--chip), var(--ink) 9%); }
+.help-button-mark { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: linear-gradient(170deg, #7cc6fb, #2a7ddb); color: #fff; font-size: 14px; font-weight: 700; }
+.help-menu { position: absolute; right: 0; top: calc(100% + 8px); z-index: 90; width: 340px; max-height: calc(100dvh - 104px); overflow-y: auto; overscroll-behavior: contain; display: grid; gap: 10px; padding: 14px; border: 1px solid var(--line); border-radius: 24px; background: var(--surface-solid, var(--surface)); box-shadow: var(--shadow-raised); }
+.help-menu h2 { margin: 2px 4px 0; font-size: 16px; letter-spacing: -.01em; }
+.help-menu-more { display: grid; padding-top: 6px; border-top: 1px solid var(--line); }
+.help-menu-more > :is(a, button) { display: flex; align-items: center; gap: 12px; min-height: 42px; padding: 0 10px; border: 0; border-radius: 10px; background: none; color: var(--ink-2); font: inherit; font-size: 13.5px; font-weight: 500; text-align: left; text-decoration: none; cursor: pointer; }
+.help-menu-more > :is(a, button):is(:hover, :focus-visible) { background: var(--surface-3); color: var(--ink); }
+
+/* „Co chcesz zrobić?”: menu Pomoc, koniec spaceru, strona Pomoc */
+.guide-tasks { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.guide-tasks button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 7px 10px; border: 0; border-radius: 10px; background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.guide-tasks button:is(:hover, :focus-visible) { background: var(--surface-3); }
+.guide-tasks .app-icon { flex: none; color: var(--accent); }
+.guide-tasks .app-icon:last-child { margin-left: auto; color: var(--ink-3); }
+.guide-tasks strong { display: block; font-size: 14px; font-weight: 600; line-height: 1.3; }
+.guide-tasks small { display: block; color: var(--ink-3); font-size: 12.5px; line-height: 1.35; }
+
+/* „Potrzebujesz pomocy w konfiguracji?” */
+.setup-help { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 16px; padding: 14px 18px; border: 1px solid var(--accent-line); border-radius: var(--radius-card, 14px); background: var(--accent-soft); }
+.setup-help-icon { flex: none; display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--surface); color: var(--accent); }
+.setup-help > div { flex: 1 1 260px; min-width: 0; }
+.setup-help strong { font-size: 15px; }
+.setup-help p { margin: 2px 0 0; color: var(--ink-2); font-size: 14px; line-height: 1.45; }
+.setup-help .setup-help-contact { display: grid; gap: 2px; margin: 0; }
+.setup-help-contact a { color: var(--accent-ink); font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+.setup-help-contact a:first-child { font-size: 18px; font-variant-numeric: tabular-nums; text-decoration: none; white-space: nowrap; }
+.setup-help-line { margin: 0; color: var(--ink-2); font-size: 13.5px; line-height: 1.55; }
+.setup-help-line a { color: var(--accent-ink); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; overflow-wrap: anywhere; }
+.setup-help-line a[href^="tel:"] { white-space: nowrap; }
+.help-menu .setup-help { padding: 12px 14px; }
+.help-menu .setup-help-icon { display: none; }
+.help-menu .setup-help > div { flex-basis: 100%; }
+.help-menu .setup-help strong { font-size: 14px; }
+.help-menu .setup-help p { font-size: 13px; }
+
+/* Start: jeden następny krok */
+.first-card { display: grid; gap: 14px; padding: 18px 20px; border: 1px solid var(--accent-line); border-radius: var(--radius-card, 14px); background: var(--surface); }
+.first-card > header { display: flex; align-items: center; gap: 12px; }
+.first-card-kicker { margin: 0; color: var(--accent-ink); font-size: 14px; font-weight: 600; }
+.first-card-progress { margin: 0 0 0 auto; color: var(--ink-3); font-size: 13px; }
+.first-card .text-button { font-size: 13px; }
+.first-card-bar { display: flex; gap: 6px; }
+.first-card-bar span { flex: 1; height: 6px; border-radius: 3px; background: var(--surface-3); }
+.first-card-bar .is-done { background: var(--accent); }
+.first-card-bar .is-next { background: var(--accent-line); }
+.first-card-next { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px 24px; }
+.first-card-next > div { flex: 1 1 320px; min-width: 0; }
+.first-card-next h2 { margin: 0; font-size: 18px; font-weight: 650; line-height: 1.3; letter-spacing: -.01em; }
+.first-card-next p { margin: 4px 0 0; max-width: 60ch; color: var(--ink-2); font-size: 14px; line-height: 1.5; }
+.first-card-next .primary-button { width: auto; min-height: 42px; }
+.first-card details summary { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-2); font-size: 13.5px; font-weight: 600; cursor: pointer; list-style: none; }
+.first-card details summary::-webkit-details-marker { display: none; }
+.first-card details[open] summary .app-icon { transform: rotate(180deg); }
+.first-card details ol { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 2px; }
+.first-card details a { display: flex; align-items: center; gap: 10px; min-height: 38px; color: var(--ink); font-size: 14px; text-decoration: none; }
+.first-card details a:hover { color: var(--accent-ink); }
+.first-card details a.is-done { color: var(--ink-3); }
+.first-card a.is-done .today-check { border-color: transparent; }
+.first-card.is-folded { display: flex; align-items: center; gap: 12px; padding: 12px 18px; border-color: var(--line); font-size: 14px; }
+
+/* Przewodnik */
+.tour { position: fixed; inset: 0; z-index: 200; pointer-events: none; }
+.tour-dim { position: fixed; inset: 0; background: rgb(0 0 0 / 55%); pointer-events: auto; }
+.tour-spot { position: fixed; border-radius: 12px; box-shadow: 0 0 0 4px var(--accent), 0 0 0 9999px rgb(0 0 0 / 55%); transition: top .2s ease, left .2s ease, width .2s ease, height .2s ease; pointer-events: none; }
+.tour-card { position: fixed; pointer-events: auto; display: grid; gap: 8px; padding: 18px; border-radius: 24px; background: var(--surface-solid, var(--surface)); color: var(--ink); box-shadow: 0 24px 60px -20px rgb(0 0 0 / 50%); border: 1px solid var(--line); }
+.tour-card h2 { margin: 0; font-size: 18px; }
+.tour-card p { margin: 0; color: var(--ink-2); font-size: 14px; line-height: 1.5; }
+.tour-card .tour-count { color: var(--ink-3); font-size: 12px; font-weight: 600; }
+.tour-dots { display: flex; gap: 5px; margin: 4px 0; }
+.tour-dots span { width: 7px; height: 7px; border-radius: 50%; background: var(--line-strong); }
+.tour-dots .is-done { background: var(--accent-line); }
+.tour-dots .is-active { width: 18px; border-radius: 4px; background: var(--accent); }
+.tour-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+.tour-actions .tour-skip { margin-right: auto; color: var(--ink-3); }
+.tour-card .guide-tasks { margin: 2px -8px; }
+.tour-card .setup-help-line { padding-top: 10px; border-top: 1px solid var(--line); font-size: 13px; }
+.tour-wait { position: fixed; left: 50%; bottom: var(--dock-space); display: flex; align-items: center; gap: 10px; margin: 0; padding: 12px 18px; border-radius: 999px; background: var(--ink); color: var(--surface); font-size: 14px; transform: translateX(-50%); }
+.tour-never { justify-self: start; padding: 2px 0; border: 0; background: none; color: var(--ink-3); font: inherit; font-size: 12.5px; text-decoration: underline; cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .tour-spot { transition: none; } }
+
+/* Dymek „i” */
+.info-tip { position: relative; display: inline-flex; vertical-align: middle; margin-left: 6px; }
+.info-tip-button { display: inline-grid; place-items: center; width: 18px; height: 18px; padding: 0; border: 1px solid var(--line-strong); border-radius: 50%; background: var(--surface); color: var(--ink-3); font: 700 11px/1 Georgia, serif; font-style: italic; cursor: help; }
+.info-tip-button:hover, .info-tip-button:focus-visible { color: var(--accent); border-color: var(--accent); }
+.info-tip-bubble { position: fixed; z-index: 150; padding: 9px 11px; border-radius: 10px; background: var(--ink); color: var(--surface); font-size: 12.5px; font-weight: 400; font-style: normal; letter-spacing: normal; line-height: 1.45; text-align: left; text-transform: none; box-shadow: var(--shadow-raised); white-space: normal; pointer-events: none; }
+
+/* Strona Pomoc */
+
+@media (max-width: 760px) {
+  .help-menu { position: fixed; left: 12px; right: 12px; top: 64px; width: auto; max-height: calc(100dvh - 150px); }
+  .first-card { padding: 18px 16px; }
+  .first-card-next .primary-button { width: 100%; justify-content: center; }
+}
+
+/* Puste ekrany: podpowiedź + przycisk */
+.int-progress .info-tip { margin-left: 6px; }
+
+/* Strona Pomoc: zadania jako duże pola */

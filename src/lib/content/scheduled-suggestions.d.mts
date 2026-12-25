@@ -1,0 +1,1 @@
+export function parseScheduledPostSuggestions(value: unknown, options: { platforms: string[]; countPerPlatform: number; history?: Array<{platform: string; body: string}>; photoRefs?: string[] }): Array<{platform:string; body:string; style:string; index:number; photo: string | null}>;

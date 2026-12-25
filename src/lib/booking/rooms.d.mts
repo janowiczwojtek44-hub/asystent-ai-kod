@@ -1,0 +1,24 @@
+import type { OfferPhoto } from "@/lib/booking/types";
+type Room = { id: string; name: string; room_number: string; twin_of: string | null };
+/** Jeden z takich samych pokoi oczami gościa: „nr 4” i „widok na staw”. */
+export type GuestUnit = { id: string; tag: string; note: string };
+type Described = { id: string; twin_of?: string | null; room_number: string; room_note: string };
+export declare const roomTag: (number: string | null | undefined) => string;
+export declare const roomLabel: (name: string | null | undefined, number: string | null | undefined) => string;
+export declare const cardId: (room: { id: string; twin_of?: string | null }) => string;
+export declare const sameCard: <T extends { id: string; twin_of?: string | null }>(rooms: T[], id: string) => T[];
+export declare const inCardOrder: <T extends { id: string; twin_of?: string | null; room_number?: string }>(resources: T[]) => T[];
+export declare const roomCards: <T extends Room & { kind: string }>(resources: T[]) => Array<T & { rooms: T[] }>;
+export declare const numbersText: (rooms: Array<{ room_number: string }>) => string;
+export declare const numberInName: (name: string | null | undefined) => string;
+export declare const nextNumber: (numbers: string[]) => string;
+export declare const unitText: (unit: { tag: string; note: string }) => string;
+export declare const guestUnits: (card: { photos?: OfferPhoto[] }, rooms: Described[]) => GuestUnit[];
+export declare const guestCard: (card: { id: string; photos?: OfferPhoto[]; pick_room?: boolean }, resources: Described[]) => { photos: OfferPhoto[]; units: GuestUnit[]; pick: boolean };
+export declare const slackAround: (roomId: string, from: number, to: number, stays: Array<{ resourceId: string | null; from: number; to: number }>) => number;
+export declare const cardOffers: <T extends { id: string }>(offers: T[], resources: Array<{ id: string; twin_of?: string | null }>) => Array<T & { roomIds: string[] }>;
+export declare const cardChoice: (id: string) => string;
+export declare const chosenCard: (value: string | null | undefined) => string | null;
+export declare const NO_GUEST: string;
+export declare const stayPrice: (room: { price_gr: number | null } | null | undefined, nights: number) => number | null;
+export declare const chosenItem: <T extends { id: string }>(resources: T[], value: string | null | undefined) => T | undefined;

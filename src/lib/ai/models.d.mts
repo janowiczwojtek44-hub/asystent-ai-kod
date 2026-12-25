@@ -1,0 +1,15 @@
+export const OPENROUTER_MODELS: Readonly<{ writing: string; writingFallback: string; helper: readonly string[] }>;
+export const STRUCTURED_OUTPUT_MODELS: Set<string>;
+export const REASONING_OFF_MODELS: Set<string>;
+export const PAID_PROVIDERS: Readonly<Record<"openai" | "gemini" | "anthropic", { label: string; preferred: RegExp[] }>>;
+export const PAID_PROVIDER_IDS: readonly ("openai" | "gemini" | "anthropic")[];
+export const RETIRED_PROVIDER_IDS: readonly ("mistral" | "deepseek" | "xai")[];
+export function taskRole(task: string): "helper" | "writing";
+export function pickPaidModel(provider: string, modelIds: string[]): string | null;
+export const FREE_DAILY_LIMIT: number;
+export const PAID_TIER_DAILY_LIMIT: number;
+export const WRITING_RESERVE: number;
+export const TRIAGE_BATCH_SIZE: number;
+export function quotaDayStart(now?: Date): string;
+export function nextQuotaReset(now?: Date): string;
+export function freeBudgetAllows(options: { used: number; limit?: number; role: "helper" | "writing"; background?: boolean }): boolean;

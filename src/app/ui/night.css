@@ -1,0 +1,246 @@
+/* ==========================================================================
+   Kolory całej aplikacji. Ładowana jako ostatnia warstwa.
+   Trzy piętra: tło (outside), duży zaokrąglony panel (canvas) i karty (surface),
+   każde o ton jaśniejsze. Karty odcina jasność, a nie ramka.
+   Białe główne przyciski, niebieski akcent dla przełączników, linków i fokusu,
+   róż i pomarańcz dla wykresów, bursztyn tylko dla spraw wymagających uwagi.
+   ========================================================================== */
+
+:root {
+  --radius-card: 20px;
+  --radius-hero: 24px;
+  --radius-control: 14px;
+  --radius-button: 999px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 16px;
+  --radius-xl: 22px;
+}
+
+/* ----- Ciemny (domyślny) ----- */
+:root, html[data-theme="dark"] {
+  color-scheme: dark;
+  --outside: #0e0b0f;
+  --canvas: #18141a;
+  --ink: #f5f2f6;
+  --ink-2: #bdb6c0;
+  --ink-3: #9f97a3;
+  --ink-4: #6d6671;
+  --line: rgb(255 255 255 / 7%);
+  --line-strong: rgb(255 255 255 / 14%);
+  --track: #3a343d;
+
+  --surface: #221e25;
+  --surface-2: #2a252d;
+  --surface-3: #342e37;
+  --surface-solid: #221e25;
+  --hover-soft: #2d2830;
+  --field-bg: #1b171d;
+  --field-line: rgb(255 255 255 / 12%);
+
+  --primary: #f2f2f3;
+  --on-primary: #0b0b0c;
+  --primary-hover: #ffffff;
+
+  --accent: #5b8def;
+  --accent-ink: #9bbaf7;
+  --accent-soft: #232c45;
+  --accent-line: #38507f;
+  --accent-grad: var(--primary);
+  --accent-shadow: none;
+  --on-accent: #0b0b0c;
+  --focus-ring: #9bbaf7;
+  --focus-soft: rgb(91 141 239 / 25%);
+
+  --signal: #f0ad55;
+  --signal-ink: #f4c27c;
+  --signal-bg: #35291c;
+  --signal-line: #5f4825;
+
+  --ok: #74cfa2;
+  --ok-soft: #1d3329;
+  --ok-bg: #1b2f26;
+  --ok-line: #2c5142;
+  --danger: #f58f97;
+  --danger-bg: #371d21;
+  --danger-line: #63313a;
+  --warn: #f4c27c;
+  --warn-bg: #35291c;
+  --warn-line: #5f4825;
+
+  --chart-1: #e86fb5;
+  --chart-2: #fa9d67;
+  --chart-3: #8d8492;
+  --chart-rest: #8f6d5e;
+
+  --selection-bg: rgb(91 141 239 / 35%);
+  --selection-ink: #ffffff;
+
+  --topbar-bg: #18141a;
+  --shadow-soft: none;
+  --shadow-card: none;
+  --shadow-hero: none;
+  --shadow-raised: 0 24px 60px -20px rgb(0 0 0 / 75%);
+  --blur-card: none;
+  --blur-panel: none;
+
+  --sidebar-bg: #161217;
+  --sidebar-ink: #f5f2f6;
+  --sidebar-ink-2: #cfc9d2;
+  --sidebar-ink-3: #9f97a3;
+  --sidebar-line: rgb(255 255 255 / 12%);
+  --sidebar-hover: rgb(255 255 255 / 6%);
+  --sidebar-active: #423c45;
+  --sidebar-active-ink: #ffffff;
+
+  --seg-track: #252027;
+  --seg-pill: #474149;
+  --chip: #342e37;
+  --dock-bg: rgb(38 33 40 / 82%);
+  --dock-line: rgb(255 255 255 / 16%);
+}
+
+/* ----- Jasny (pod przyciskiem) ----- */
+html[data-theme="light"] {
+  color-scheme: light;
+  --outside: #dedae2;
+  --canvas: #f3f1f5;
+  --ink: #18141a;
+  --ink-2: #4f4954;
+  --ink-3: #686070;
+  --ink-4: #9a939f;
+  --line: rgb(30 18 36 / 9%);
+  --line-strong: rgb(30 18 36 / 17%);
+  --track: #dfdae3;
+
+  --surface: #ffffff;
+  --surface-2: #f7f5f8;
+  --surface-3: #ece8ef;
+  --surface-solid: #ffffff;
+  --hover-soft: #f1eef3;
+  --field-bg: #ffffff;
+  --field-line: rgb(30 18 36 / 18%);
+
+  --primary: #111113;
+  --on-primary: #ffffff;
+  --primary-hover: #2a2a2e;
+
+  --accent: #2f6fe0;
+  --accent-ink: #2559b8;
+  --accent-soft: #e6edfc;
+  --accent-line: #b9cdf5;
+  --accent-grad: var(--primary);
+  --accent-shadow: none;
+  --on-accent: #ffffff;
+  --focus-ring: #2f6fe0;
+  --focus-soft: rgb(47 111 224 / 20%);
+
+  --signal: #b8761c;
+  --signal-ink: #855008;
+  --signal-bg: #fbf0df;
+  --signal-line: #ecc98f;
+
+  --ok: #1a7449;
+  --ok-soft: #dff1e7;
+  --ok-bg: #eaf6ef;
+  --ok-line: #bfe0cd;
+  --danger: #b3313b;
+  --danger-bg: #fbeced;
+  --danger-line: #efc2c6;
+  --warn: #855008;
+  --warn-bg: #fbf0df;
+  --warn-line: #ecc98f;
+
+  --chart-1: #cf3c92;
+  --chart-2: #e0702c;
+  --chart-3: #7a7280;
+  --chart-rest: #b08b78;
+
+  --selection-bg: rgb(47 111 224 / 20%);
+  --selection-ink: #111113;
+
+  --topbar-bg: #f3f1f5;
+  --shadow-soft: none;
+  --shadow-card: none;
+  --shadow-hero: none;
+  --shadow-raised: 0 20px 48px -20px rgb(40 24 48 / 32%);
+  --blur-card: none;
+  --blur-panel: none;
+
+  --sidebar-bg: #f9f8fa;
+  --sidebar-ink: #18141a;
+  --sidebar-ink-2: #423c47;
+  --sidebar-ink-3: #686070;
+  --sidebar-line: rgb(30 18 36 / 12%);
+  --sidebar-hover: rgb(30 18 36 / 5%);
+  --sidebar-active: #e2dde6;
+  --sidebar-active-ink: #18141a;
+
+  --seg-track: #e5e1e9;
+  --seg-pill: #ffffff;
+  --chip: #e5e1e9;
+  --dock-bg: rgb(252 251 253 / 80%);
+  --dock-line: rgb(30 18 36 / 12%);
+}
+
+/* ---------- Przyciski: główny = jasny na ciemnym (i odwrotnie) ---------- */
+.primary-button, .ui-button--primary, .auth-submit {
+  color: var(--on-primary);
+  background: var(--primary);
+  border-color: var(--primary);
+  box-shadow: none;
+}
+.primary-button:hover, .ui-button--primary:hover, .auth-submit:hover {
+  background: var(--primary-hover);
+  filter: none;
+  transform: none;
+}
+.secondary-button, .subtle-button, .ui-button--secondary {
+  color: var(--ink);
+  background: var(--chip);
+  border-color: transparent;
+}
+.secondary-button:hover, .subtle-button:hover, .ui-button--secondary:hover {
+  background: color-mix(in srgb, var(--chip), var(--ink) 9%);
+  border-color: transparent;
+  transform: none;
+}
+.primary-button, .secondary-button, .subtle-button, .danger-button, .ui-button:not(.ui-button--link), .auth-submit {
+  border-radius: var(--radius-button);
+  font-weight: 600;
+}
+
+/* Na zwykłym ekranie usuwanie nie krzyczy; pełna czerwień zostaje w oknie potwierdzenia. */
+.ui-section-body .ui-button--destructive, html[data-theme="dark"] .ui-section-body .ui-button--destructive { color: var(--danger); background: var(--danger-bg); }
+
+/* ---------- Marka ---------- */
+.brand-mark,
+html[data-theme="dark"] .brand-mark {
+  color: #fff;
+  background: linear-gradient(to bottom, #3150ad, #15205a);
+  border-radius: 8px;
+}
+.brand-mark svg { display: block; width: 68%; height: 68%; }
+
+/* ---------- Karty: płaskie, cienka linia ---------- */
+.bento-tile.is-hero { box-shadow: none; }
+.bento-tile.is-hero .bento-kicker, .content .eyebrow { color: var(--ink-3); }
+.bento-tile .ui-button--link { max-width: 100%; white-space: normal; text-align: left; justify-content: flex-start; }
+
+/* ---------- Pola formularzy ---------- */
+html[data-theme="dark"] input[type=date]::-webkit-calendar-picker-indicator,
+html[data-theme="dark"] input[type=time]::-webkit-calendar-picker-indicator,
+html[data-theme="dark"] input[type=datetime-local]::-webkit-calendar-picker-indicator { filter: invert(.85); }
+html[data-theme="dark"] select option { color: var(--ink); background: var(--surface-solid); }
+
+/* ---------- Dotyk ---------- */
+/* Palec jest większy niż napis: małe przyciski mają większe pole, układ zostaje bez zmian. */
+@media (pointer: coarse) {
+  .text-button, .info-tip-button { position: relative; }
+  .text-button::after, .info-tip-button::after { content: ""; position: absolute; inset: -8px -6px; }
+}
+
+/* ---------- Druk: oferta i wydruki zawsze jasne ---------- */
+@media print {
+  html, body { color: #111113 !important; background: #ffffff !important; }
+}

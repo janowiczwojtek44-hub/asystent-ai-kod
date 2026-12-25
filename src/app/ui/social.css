@@ -1,0 +1,102 @@
+/* ==========================================================================
+   Social media: tablica postów, pisanie z AI i galeria. Siatka kafelków jest w workspace.css.
+   ========================================================================== */
+.ws-avatar.is-platform { color: #fff; background: var(--ch); }
+.ws-list-wait { padding: 16px; }
+
+/* ---------- Tablica postów ---------- */
+.tiles.is-feed { grid-template-columns: repeat(auto-fill, minmax(min(288px, 100%), 1fr)); }
+.post-tile { gap: 12px; min-height: 236px; padding: 16px 18px 18px; }
+.post-tile-top { display: flex; align-items: center; gap: 11px; }
+.post-tile-top > span:last-child { display: grid; min-width: 0; line-height: 1.35; }
+.post-tile-top strong { font-size: 14.5px; }
+.post-tile-text { display: -webkit-box; overflow: hidden; color: var(--ink); font-size: 14.5px; line-height: 1.55; -webkit-line-clamp: 8; -webkit-box-orient: vertical; white-space: pre-line; overflow-wrap: anywhere; }
+.post-tile.has-photo .post-tile-text { -webkit-line-clamp: 3; }
+/* Zdjęcie do samej krawędzi, tak jak w prawdziwym poście. */
+.post-tile-photo { display: block; overflow: hidden; aspect-ratio: 4 / 3; margin: auto -18px -18px; border-radius: 0 0 calc(var(--radius-card) - 1px) calc(var(--radius-card) - 1px); background: var(--surface-2); }
+.post-tile-photo :is(img, video) { display: block; width: 100%; height: 100%; object-fit: cover; }
+.post-tile.is-off { cursor: default; }
+.post-tile.is-off .post-tile-text { color: var(--ink-2); -webkit-line-clamp: 4; }
+.post-tile.is-off .secondary-button { align-self: flex-start; width: auto; margin-top: auto; }
+
+/* ---------- Post ---------- */
+.post-text { min-height: 190px; max-width: 72ch; font-size: 15px; line-height: 1.6; field-sizing: content; }
+.post-add-media { justify-self: start; width: auto; }
+.post-ai { display: flex; gap: 8px; max-width: 72ch; }
+.post-ai input { flex: 1 1 auto; min-width: 0; }
+.post-ai .ui-button { flex: 0 0 auto; }
+.post-dock-text { color: var(--ink-2); font-size: 13.5px; line-height: 1.45; }
+.post-when { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; color: var(--ink); font-size: 13.5px; font-weight: 600; }
+.post-when input { width: auto; min-width: 0; }
+
+/* ---------- Pisanie z AI ---------- */
+.ws-main > .content-form { padding-top: 20px; }
+.content-form > .ui-switch-row { max-width: none; }
+.content-result { display: flex; flex-direction: column; gap: 14px; padding: 20px 22px 24px; }
+.content-result:has(> .ws-empty) { justify-content: center; }
+.content-result-head h2 { margin: 0; font-size: 15.5px; font-weight: 650; }
+.content-result-head p { margin: 2px 0 0; color: var(--ink-2); font-size: 13.5px; }
+.content-output-editor { flex: 1 1 auto; min-height: 240px; font-size: 15px; line-height: 1.6; resize: vertical; }
+.content-result-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.content-result-actions > * { width: auto; }
+
+/* ---------- Galeria ---------- */
+.media-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+.media-head > :is(.secondary-button, .text-button) { width: auto; min-height: 42px; }
+.media-head .ws-search { min-height: 42px; }
+.media-head select { flex: 0 0 auto; width: auto; min-height: 42px; }
+.media-marked { flex: 1 1 auto; font-size: 14px; }
+.media-upload { position: relative; display: inline-flex; align-items: center; gap: 7px; cursor: pointer; white-space: nowrap; }
+.media-upload input { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+.media-upload:focus-within { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.media-upload.disabled { opacity: .55; pointer-events: none; }
+.media-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(196px, 1fr)); gap: 10px; padding: 14px; }
+.media-tiles.is-picker { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); padding: 0; }
+.media-tiles.is-small { display: flex; flex-wrap: wrap; padding: 0; }
+.media-tiles.is-small .media-tile { width: 104px; }
+.media-tile { position: relative; overflow: hidden; aspect-ratio: 1; padding: 0; border: 0; border-radius: 16px; background: var(--surface-2); }
+button.media-tile, .media-tile-open { cursor: pointer; }
+.media-tile :is(img, video) { display: block; width: 100%; height: 100%; object-fit: cover; }
+.media-tile-open { display: block; width: 100%; height: 100%; padding: 0; border: 0; background: none; }
+.media-tile :is(img, video) { transition: scale 260ms var(--ease-ios, ease); }
+:is(button.media-tile, .media-tile-open):hover :is(img, video) { scale: 1.03; }
+.media-tile.is-on::after { content: ""; position: absolute; inset: 0; border: 3px solid var(--accent); border-radius: inherit; pointer-events: none; }
+.media-tile-none { display: grid; place-items: center; width: 100%; height: 100%; color: var(--ink-3); }
+.media-tile-note { position: absolute; right: 0; bottom: 0; left: 0; overflow: hidden; padding: 34px 14px 12px; color: #fff; background: linear-gradient(transparent, rgba(12, 10, 16, .78)); font-size: 13px; font-weight: 550; line-height: 1.35; text-overflow: ellipsis; white-space: nowrap; pointer-events: none; }
+.media-tile-note.is-empty { color: #ffd98a; }
+.media-tile-check { position: absolute; top: 0; right: 0; display: grid; place-items: center; width: 40px; height: 40px; cursor: pointer; }
+.media-tile-check input { width: 20px; height: 20px; margin: 0; box-shadow: 0 1px 6px rgba(0, 0, 0, .4); }
+.media-tile-mark { position: absolute; top: 8px; right: 8px; display: grid; border-radius: 50%; color: #fff; background: var(--accent); }
+.media-tile-remove { position: absolute; top: 4px; right: 4px; display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%; color: #fff; background: rgba(12, 10, 16, .62); cursor: pointer; }
+.media-view { overflow: hidden; border-radius: 16px; background: var(--surface-2); }
+.media-view :is(img, video) { display: block; width: 100%; max-height: 300px; object-fit: contain; }
+.media-view .media-tile-none { height: 160px; }
+
+/* ---------- Ustawienia ---------- */
+.suggestion-settings { display: grid; gap: 16px; }
+.suggestion-head { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.suggestion-head p { flex: 1 1 auto; margin: 0; color: var(--ink); font-size: 14px; line-height: 1.5; }
+.suggestion-switch { flex: 0 0 auto; gap: 10px !important; min-height: 44px; color: var(--ink); font-size: 14px; font-weight: 650; }
+.suggestion-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px 14px; }
+.suggestion-grid label { display: grid; gap: 6px; color: var(--ink); font-size: 13.5px; font-weight: 600; }
+.suggestion-channels { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 0; padding: 0; border: 0; }
+.suggestion-channels legend { margin-bottom: 6px; padding: 0; color: var(--ink); font-size: 13.5px; font-weight: 600; }
+.suggestion-channels label { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; color: var(--ink); font-size: 14px; }
+.suggestion-summary, .suggestion-status { margin: 0; color: var(--ink-2); font-size: 13.5px; line-height: 1.55; }
+.suggestion-status.is-problem { padding: 10px 12px; border: 1px solid var(--signal-line); border-radius: 14px; color: var(--signal-ink); background: var(--signal-bg); }
+.suggestion-consent { display: flex; align-items: flex-start; gap: 10px; max-width: 70ch; color: var(--ink-2); font-size: 13px; line-height: 1.5; cursor: pointer; }
+.suggestion-consent input { flex: 0 0 auto; margin-top: 2px; }
+.ws-column .section-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.ws-column .section-actions > * { width: auto; }
+.ws-column .section-actions span { color: var(--ink-2); font-size: 13.5px; }
+.ws-column .ui-section-body > a.secondary-button { justify-self: start; width: auto; }
+
+@media (max-width: 860px) {
+  .post-tile, .note-tile, .offer { min-height: 0; }
+  .content-result { padding: 16px 14px 20px; }
+  .content-output-editor { min-height: 300px; }
+  .media-head .ws-search { flex-basis: 100%; }
+  .media-head > :is(.ws-search, select, .secondary-button) { min-height: var(--touch); }
+  .media-tiles { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; padding: 12px; }
+  .media-upload { min-height: var(--touch); }
+}

@@ -1,0 +1,34 @@
+/* ==========================================================================
+   Cennik: karta cen jak w kawiarni, nazwa i kwota połączone kropkami.
+   Oferty: kartki z linią do oderwania, a pod nią kwota.
+   ========================================================================== */
+.menu { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 28px; padding: 14px; }
+.menu:has(> .menu-item:only-of-type), .menu:has(> .ws-empty) { grid-template-columns: minmax(0, 1fr); }
+.menu-item { display: grid; align-content: start; gap: 5px; min-width: 0; padding: 16px 16px 18px; border: 0; border-radius: 18px; color: var(--ink-2); background: none; font-size: 14px; line-height: 1.5; text-align: left; cursor: pointer; transition: background-color 160ms ease; }
+.menu-item:hover { background: var(--hover-soft); }
+.menu-item:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
+.menu-line { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+.menu-line strong { min-width: 0; color: var(--ink); font-size: 19px; font-weight: 650; line-height: 1.25; letter-spacing: -.015em; }
+.menu-line i { flex: 1 1 24px; min-width: 24px; height: 2px; transform: translateY(-3px); background: radial-gradient(circle, var(--line-strong) 1px, transparent 1.2px) left center / 8px 2px repeat-x; }
+.menu-line b { flex: 0 0 auto; color: var(--ink); font-size: 21px; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.menu-about { display: flex; justify-content: space-between; gap: 4px 24px; }
+.menu-about > :first-child { max-width: 52ch; overflow-wrap: anywhere; }
+.menu-about > :last-child { flex: 0 0 auto; color: var(--ink-3); font-size: 13px; }
+.menu-about small { display: block; color: var(--ink-3); font-size: 13px; }
+.menu-item.is-off :is(.menu-line, .menu-about) { opacity: .55; }
+
+.offer { min-height: 176px; }
+.offer-top { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 4px; color: var(--ink-3); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.offer strong { overflow: hidden; font-size: 17px; text-overflow: ellipsis; white-space: nowrap; }
+.offer-what { display: -webkit-box; overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.offer-end { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; margin-top: auto; padding-top: 13px; border-top: 2px dashed var(--line-strong); }
+.offer-end b { color: var(--ink); font-size: 20px; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+
+@media (max-width: 1080px) { .menu { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 860px) {
+  .menu { padding: 6px; }
+  .menu-item { padding: 14px 10px 16px; }
+  .menu-line strong { font-size: 17px; }
+  .menu-line b { font-size: 18px; }
+  .menu-about { flex-direction: column; }
+}

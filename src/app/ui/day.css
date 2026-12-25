@@ -1,0 +1,64 @@
+/* ==========================================================================
+   „Doba firmy”: niebo o tej godzinie, a pod horyzontem oś 24 godzin
+   z wizytami i kropkami pracy asystenta. Start i strona główna.
+   Słońce (6% + 88% szerokości, patrz sky-scene.tsx) stoi nad znacznikiem
+   „teraz”, dlatego oś ma po bokach te same 6%.
+   ========================================================================== */
+
+.axis { position: relative; padding: 2px 6% 0; }
+.axis-track { position: relative; height: calc(var(--lanes) * 11px + 22px); }
+.axis-track > i { position: absolute; display: block; }
+.axis-open { top: 0; bottom: 14px; border-radius: 6px; background: var(--off-ink); }
+.axis-bar { top: calc(6px + var(--lane) * 11px); height: 8px; min-width: 3px; border-radius: 3px; background: var(--tone, var(--ink-3)); box-shadow: 0 0 0 1px var(--surface); }
+.axis-bar.is-past { opacity: .42; }
+.axis-bar.is-block { background: repeating-linear-gradient(135deg, var(--ink-4) 0 2px, transparent 2px 6px); box-shadow: none; opacity: .7; }
+.axis-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--ink); }
+.axis-track > .axis-dot { bottom: 5px; transform: translate(-50%, 50%); }
+.axis-dot.is-2 { width: 7px; height: 7px; }
+.axis-dot.is-3 { width: 9px; height: 9px; }
+.axis-now { top: -22px; bottom: -3px; width: 2px; border-radius: 2px; background: var(--ink); box-shadow: 0 0 0 1.5px var(--surface); transform: translateX(-50%); }
+.axis-hours { position: relative; height: 18px; border-top: 1px solid var(--line); color: var(--ink-3); font-size: 11.5px; line-height: 18px; font-variant-numeric: tabular-nums; }
+.axis-hours > span { position: absolute; transform: translateX(-50%); }
+
+/* ---------- Karta dnia na Starcie ---------- */
+.day { --canvas: var(--surface); overflow: hidden; border-bottom: 1px solid var(--line); }
+.day-sky { height: 118px; }
+.day-text { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px 24px; padding: 16px 20px 18px; }
+.day-text > div { min-width: 0; }
+.day-text h2 { margin: 0; font-size: 19px; line-height: 1.3; letter-spacing: -.015em; text-wrap: balance; }
+.day-text p { max-width: 72ch; margin: 6px 0 0; color: var(--ink-2); font-size: 13.5px; line-height: 1.5; }
+.day-text > a { flex: none; }
+.day-text > .text-link { margin-top: 4px; font-size: 13.5px; }
+.day-work .axis-dot { display: inline-block; margin-right: 8px; vertical-align: 1px; }
+
+.day-next { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; padding: 6px 10px; border-top: 1px solid var(--line); list-style: none; }
+.day-next li { display: grid; }
+.day-item { position: relative; display: grid; align-content: start; gap: 2px; min-width: 0; padding: 10px 12px 10px 24px; border-radius: var(--radius-control, 8px); color: inherit; text-decoration: none; }
+.day-item::before { content: ""; position: absolute; left: 12px; top: 13px; bottom: 13px; width: 3px; border-radius: 3px; background: var(--tone); }
+.day-item:hover { background: var(--hover-soft); }
+.day-item:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
+.day-when { color: var(--ink-2); font-size: 13px; font-variant-numeric: tabular-nums; }
+.day-when strong { color: var(--ink); font-size: 15px; font-weight: 650; }
+.day-who { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.day-who { font-size: 14px; font-weight: 550; }
+.day-what { display: -webkit-box; overflow: hidden; color: var(--ink-2); font-size: 13px; line-height: 1.4; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.day-empty { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 20px; padding: 14px 22px; border-top: 1px solid var(--line); }
+.day-empty p { margin: 0; color: var(--ink-2); font-size: 13.5px; }
+.day-empty .text-link { font-size: 13.5px; }
+
+@media (max-width: 1080px) { .day-next { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) {
+  .day-sky { height: 92px; }
+  .axis-hours .is-minor { display: none; }
+  .day-text { flex-wrap: wrap; padding: 14px 16px 16px; }
+  .day-text h2 { font-size: 18px; }
+  .day-text > .primary-button { width: 100%; }
+  .day-text > .text-link { display: none; }
+  .day-next { grid-template-columns: minmax(0, 1fr); padding: 6px; }
+  .day-next li:nth-child(4) { display: none; }
+  .day-item { grid-template-columns: 92px minmax(0, 1fr); gap: 0 10px; padding: 9px 10px 9px 22px; }
+  .day-item::before { left: 10px; top: 11px; bottom: 11px; }
+  .day-when { grid-row: span 2; line-height: 1.35; }
+  .day-when strong { display: block; line-height: 1.25; }
+  .day-empty { padding: 12px 16px; }
+}

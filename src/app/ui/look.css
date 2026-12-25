@@ -1,0 +1,148 @@
+/* ==========================================================================
+   Warstwa wyglądu „Czysto”.
+   Pełne, matowe powierzchnie zamiast szkła i poświat; włosowe linie zamiast cieni;
+   jeden kolor akcji (sosna) i bursztyn tylko dla spraw wymagających uwagi.
+   Stały pasek boczny jak w iPadOS: nigdy nie zasłania treści.
+   Ładowana jako ostatnia z warstw aplikacji.
+   ========================================================================== */
+
+:root {
+  --radius-card: 14px;
+  --radius-hero: 16px;
+  --radius-lg: 14px;
+}
+
+:root, html[data-theme="light"] {
+  --canvas: #f2f3f1;
+  --surface: #ffffff;
+  --surface-2: #f7f8f6;
+  --surface-3: #eef0ed;
+  --surface-solid: #ffffff;
+  --hover-soft: #eef1ee;
+  --line: #e2e5e1;
+  --line-strong: #cdd3ce;
+  --topbar-bg: rgb(242 243 241 / 88%);
+  --shadow-soft: none;
+  --shadow-card: none;
+  --shadow-hero: none;
+  --shadow-raised: 0 12px 32px -16px rgb(0 0 0 / 24%);
+  --blur-card: none;
+  --blur-panel: none;
+  --accent-shadow: none;
+
+  --sidebar-bg: #fafbfa;
+  --sidebar-ink: #111113;
+  --sidebar-ink-2: #3e4d48;
+  --sidebar-ink-3: #74827d;
+  --sidebar-line: #e2e5e1;
+  --sidebar-hover: #eef1ee;
+  --sidebar-active: #ececef;
+  --sidebar-active-ink: #111113;
+}
+
+html[data-theme="dark"] {
+  --canvas: #111413;
+  --surface: #181c1a;
+  --surface-2: #1d2220;
+  --surface-3: #232926;
+  --surface-solid: #181c1a;
+  --hover-soft: #222826;
+  --line: #262d2a;
+  --line-strong: #353d39;
+  --topbar-bg: rgb(17 20 19 / 88%);
+  --shadow-soft: none;
+  --shadow-card: none;
+  --shadow-hero: none;
+  --shadow-raised: 0 16px 36px -18px rgb(0 0 0 / 80%);
+  --blur-card: none;
+  --blur-panel: none;
+  --accent-shadow: none;
+
+  --sidebar-bg: #151917;
+  --sidebar-ink: #e8efec;
+  --sidebar-ink-2: #b4c1bc;
+  --sidebar-ink-3: #82918b;
+  --sidebar-line: #262d2a;
+  --sidebar-hover: #1f2523;
+  --sidebar-active: #24242a;
+  --sidebar-active-ink: #ededef;
+}
+
+html[data-theme="light"] body, html[data-theme="dark"] body, body { background: var(--canvas); }
+
+/* Karty: matowa powierzchnia, jedna linia, bez cienia. */
+.panel, .settings-card, .admin-org-card, .admin-audit, .admin-table-wrap, .bento-tile, .ui-section-body, .ui-stat, .inbox-channel, .inbox-empty-state, .inbox-addons, .config-card {
+  border-color: var(--line);
+  background-color: var(--surface);
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.bento-tile, .ui-section-body, .ui-stat { border-radius: var(--radius-card); }
+
+/* Kafel „najważniejsze teraz”: ta sama powierzchnia, wyróżniony tylko linią akcentu. */
+.bento-tile.is-hero { color: var(--ink); border-color: var(--line); background: var(--surface); box-shadow: inset 3px 0 0 var(--accent); }
+.bento-tile.is-hero h3, .bento-tile.is-hero .bento-number { color: var(--ink); }
+.bento-tile.is-hero p { color: var(--ink-2); }
+.bento-tile.is-hero .bento-kicker { color: var(--accent-ink); }
+.bento-tile.is-signal { background: var(--signal-bg); border-color: var(--signal-line); }
+
+.ui-button--primary, .primary-button { background: var(--accent); box-shadow: none; }
+
+.brand-mark {
+  display: grid; place-items: center; flex: 0 0 auto; width: 30px; height: 30px; border-radius: 9px;
+  color: #ffffff; background: var(--accent); font-size: 15px; font-weight: 700; line-height: 1; box-shadow: none;
+}
+html[data-theme="dark"] .brand-mark { color: #111113; background: #f2f2f3; }
+
+/* ---------- Skrzynka: priorytety ---------- */
+
+.inbox-addons { display: grid; gap: 10px; margin-top: 8px; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius-card); }
+.inbox-addons h2 { margin: 0; color: var(--ink-3); font-size: 13px; font-weight: 650; }
+.inbox-addons ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.inbox-addons li { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 8px 10px; border-radius: 14px; background: var(--surface-2); }
+.inbox-addon-text { display: grid; flex: 1; min-width: 0; }
+.inbox-addon-text strong { color: var(--ink); font-size: 13.5px; }
+.inbox-addon-text small { overflow: hidden; color: var(--ink-3); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.inbox-addon-link { display: inline-flex; align-items: center; min-height: 32px; padding: 0 12px; border-radius: 999px; color: var(--accent-ink); background: var(--accent-soft); font-size: 13px; font-weight: 650; text-decoration: none; }
+.inbox-addon-link:hover { filter: brightness(.97); }
+.inbox-addon-link:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
+@media (max-width: 760px) { .inbox-addon-link { min-height: var(--touch); } }
+
+/* ---------- Duże monitory: treść i pasek rosną razem, zamiast pływać w pustce ---------- */
+@media (min-width: 1680px) {
+  :root { --ui-zoom: 1.1; }
+}
+@media (min-width: 2200px) { :root { --ui-zoom: 1.22; } }
+
+/* ---------- Nagłówki stron: tytuł i jedno zdanie ---------- */
+.welcome .eyebrow, .welcome > div > .eyebrow { display: none; }
+.welcome h1 { font-size: clamp(24px, 2.1vw, 30px); font-weight: 700; line-height: 1.15; letter-spacing: -.01em; }
+.welcome p { color: var(--ink-2); font-size: 14px; }
+h1, h2, h3, h4, .brand, .bento-number, .ui-stat-value { letter-spacing: normal; }
+
+/* ---------- Skrzynka: powiadomienia i spam ---------- */
+
+/* ---------- Kalendarz: etykieta, wybór i przycisk w jednym rzędzie ---------- */
+.calendar-picker-row { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; }
+@media (max-width: 760px) { .calendar-picker-row { grid-template-columns: minmax(0, 1fr); } .calendar-picker-row .secondary-button { width: 100%; } }
+
+/* ---------- Integracje: stan Instagrama pod kartą Meta ---------- */
+.instagram-status { display: grid; gap: 8px; max-width: 620px; margin: 0 0 18px; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--surface); }
+.instagram-status.is-ok { border-color: var(--accent-line); }
+.instagram-status.is-problem { border-color: var(--signal-line); background: var(--signal-bg); }
+.instagram-status-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.instagram-status-head strong { color: var(--ink); font-size: 14px; }
+.instagram-status-head span { color: var(--ink-2); font-size: 13px; }
+.instagram-status.is-ok .instagram-status-head span { color: var(--accent-ink); font-weight: 600; }
+.instagram-status-head .text-button { margin-left: auto; }
+.instagram-status p { margin: 0; color: var(--ink-2); font-size: 13px; line-height: 1.55; }
+.instagram-status .instagram-status-title { color: var(--ink); font-weight: 600; }
+.instagram-status ol { display: grid; gap: 6px; margin: 0; padding-left: 20px; color: var(--ink-2); font-size: 13px; line-height: 1.55; }
+.instagram-status .instagram-status-error { color: var(--danger); }
+
+/* ---------- Social: regularne propozycje postów ---------- */
+@media (max-width: 760px) {
+}
+
+/* Galeria: jak zdjęcia zamieniają się w posty */

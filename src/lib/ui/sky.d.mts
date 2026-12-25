@@ -1,0 +1,11 @@
+export type SunTimes = { dawn: number; sunrise: number; sunset: number; dusk: number };
+export declare function sunTimes(day: string): SunTimes;
+export declare function skyStops(day: string): Array<[number, string]>;
+export declare function skyColor(day: string, minutes: number): string;
+export declare function skyGradient(day: string, options?: { from?: number; to?: number; direction?: string }): string;
+export declare function sunAltitude(day: string, minutes: number): number;
+export type SkyBody = { x: number; altitude: number };
+export declare function skyScene(day: string, minutes: number): { top: string; mid: string; low: string; sun: SkyBody; moon: SkyBody; stars: number };
+export declare function whiteContrast(color: string): number;
+export declare function deepSky(day: string, minutes: number): { top: string; deep: string; mid: string; low: string; sun: SkyBody; moon: SkyBody; stars: number; dark: number };
+export declare function skyPhase(day: string, minutes: number): "night" | "dawn" | "day" | "dusk";

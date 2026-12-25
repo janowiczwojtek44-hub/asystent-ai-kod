@@ -1,0 +1,79 @@
+/* Pierwsze kroki nowej firmy: po lewej spokojny formularz, po prawej jej własny budynek nocą. */
+.first { display: grid; grid-template-columns: minmax(0, 1fr) clamp(380px, 40vw, 640px); min-height: 100dvh; background: var(--canvas); }
+.first-form { display: flex; flex-direction: column; width: min(100%, 720px); margin: 0 auto; padding: 26px clamp(20px, 4vw, 56px) 32px; }
+.first-top { display: flex; align-items: center; gap: 18px; min-height: 40px; margin-bottom: clamp(24px, 6vh, 56px); }
+.first-top .brand { padding: 0; }
+.first-top > p { margin: 0 0 0 auto; color: var(--ink-3); font-size: 13.5px; }
+.first-top .text-button { font-size: 13.5px; }
+.first-form > section { display: grid; gap: 22px; }
+.first-form h1 { margin: 0; font-size: clamp(26px, 2.7vw, 36px); font-weight: 680; line-height: 1.1; letter-spacing: -.035em; text-wrap: balance; }
+.first-form h1:focus { outline: none; }
+.first-lead { max-width: 60ch; margin: -12px 0 4px; color: var(--ink-2); font-size: 15px; line-height: 1.55; }
+.first .ui-label { font-size: 14px; }
+.first .ui-hint { font-size: 13px; }
+.first input:not([type=checkbox]):not([type=radio]), .first textarea, .first select { font-size: 15px; }
+.first .cal-setup-list input:not([type=checkbox]), .first .cal-setup-list select, .first .cal-hours input[type=time] { font-size: 14px; }
+.first-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+.first .cal-trades { grid-auto-rows: 1fr; }
+.first .site-import { margin: 0; border-color: var(--line-strong); border-radius: 10px; }
+.first-more { padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; }
+.first-more summary { font-size: 14px; font-weight: 600; cursor: pointer; }
+.first-more[open] summary { margin-bottom: 14px; }
+.first-more .ui-field + .ui-field { margin-top: 14px; }
+.first-switches:not(:empty) { padding-top: 6px; border-top: 1px solid var(--line); }
+.first-switches .ui-switch-text label { font-size: 14.5px; }
+.first-switches .ui-switch-text small { font-size: 13px; }
+.first-form > .form-message { margin: 20px 0 0; }
+.first-foot { display: flex; flex-flow: row nowrap; justify-content: flex-start; gap: 10px; margin: 26px 0 0; padding: 0; border: 0; }
+.first-foot .primary-button, .first-foot .secondary-button { min-height: 48px; padding-inline: 22px; font-size: 15px; }
+.first-form > .setup-help-line { margin-top: 26px; }
+
+/* Ostatni ekran. */
+.first-url { justify-self: start; margin: 0; padding: 13px 16px; border: 1px solid var(--line-strong); border-radius: 8px; color: var(--ink); background: var(--surface); font-size: 16px; font-weight: 600; overflow-wrap: anywhere; }
+.first-row { display: flex; flex-wrap: wrap; gap: 10px; }
+.first-next { display: grid; margin-top: 10px; border-top: 1px solid var(--line); }
+.first-next h2 { margin: 22px 0 8px; font-size: 18px; letter-spacing: -.015em; }
+.first-next a { display: grid; gap: 2px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.first-next a b { color: var(--accent-ink); font-size: 15px; font-weight: 600; }
+.first-next a:hover b { text-decoration: underline; text-underline-offset: 4px; }
+.first-next a span { color: var(--ink-2); font-size: 14px; }
+.first-note { margin: 0; color: var(--ink-2); font-size: 14px; }
+
+/* Budynek firmy. Kolory ścian i nieba są te same co na stronie głównej. */
+.first-scene { --street-h: 250px; position: sticky; top: 0; display: flex; flex-direction: column; height: 100dvh; overflow: hidden; color: #fff; background: linear-gradient(to bottom, var(--sky-top), var(--sky-deep) 45%, var(--sky-mid) 78%); }
+.first-scene .ds-stars { position: absolute; inset: clamp(120px, 21vh, 190px) 0 38%; }
+.first-sign { position: relative; display: grid; gap: 8px; margin: 0; padding: clamp(28px, 7vh, 72px) clamp(24px, 3vw, 44px) 0; }
+.first-sign b { display: -webkit-box; overflow: hidden; max-width: 11em; padding-bottom: .1em; font-size: clamp(28px, 3.2vw, 46px); font-weight: 680; line-height: 1.06; letter-spacing: -.04em; text-wrap: balance; overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+.first-sign span { font-size: 16px; opacity: .85; }
+.first-sign.is-empty b { opacity: .5; }
+.first-ground { position: relative; flex: 1; min-height: 190px; }
+.first-ground .st-far { position: absolute; }
+.first-ground .ds-shop { position: absolute; left: 50%; bottom: 0; width: min(66%, 380px); height: 100%; transform: translateX(-50%); }
+.first-ground .st-house { transition: opacity .3s ease; }
+.first-day { position: relative; display: grid; gap: 12px; padding: 22px clamp(24px, 3vw, 44px) clamp(26px, 5vh, 44px); background: #070b20; }
+.first-day p { display: grid; grid-template-columns: 66px minmax(0, 1fr) 132px; align-items: center; gap: 14px; margin: 0; font-size: 14px; }
+.first-day p > b { font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.first-day p > i { position: relative; height: 8px; border-radius: 4px; background: rgb(255 255 255 / 12%); }
+.first-day p > i > i { position: absolute; top: 0; bottom: 0; border-radius: 4px; background: #9fb0df; transition: left .35s var(--ease-out), width .35s var(--ease-out); }
+.first-day .is-ai > i > i { background: var(--lamp); }
+
+@media (max-width: 960px) {
+  .first { display: flex; flex-direction: column; }
+  .first-form { padding: 20px 18px 28px; }
+  .first-top { margin-bottom: 24px; }
+  .first-scene { --street-h: 92px; order: -1; position: relative; flex: none; height: 148px; }
+  .first-sign { width: 58%; padding: 22px 0 0 18px; gap: 4px; }
+  .first-sign b { font-size: 23px; -webkit-line-clamp: 2; }
+  .first-sign span { font-size: 13.5px; }
+  .first-scene .ds-stars { inset: 0 0 45% 40%; }
+  .first-ground { position: absolute; inset: 0; min-height: 0; }
+  .first-ground .ds-shop { left: auto; right: 14px; width: 126px; transform: none; }
+  .first-day { display: none; }
+}
+@media (max-width: 760px) {
+  .first input:not([type=checkbox]):not([type=radio]), .first textarea, .first select, .first .cal-setup-list input:not([type=checkbox]), .first .cal-setup-list select, .first .cal-hours input[type=time] { font-size: 16px; }
+  .first-two { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+  .first-foot { position: sticky; bottom: 0; z-index: 2; margin: 24px -18px -28px; padding: 12px 18px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: var(--canvas); }
+  .first-foot .primary-button { flex: 1; padding-inline: 14px; }
+}
+@media (prefers-reduced-motion: reduce) { .first-day p > i > i, .first-ground .st-house { transition: none; } }

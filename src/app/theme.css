@@ -1,0 +1,172 @@
+/* ==========================================================================
+   Asystent AI — identyfikacja „Recepcja”.
+   Spokojny papier, atrament w tonacji zieleni, sosnowa lada (sidebar) i jeden
+   sygnał — bursztyn — zarezerwowany dla spraw wymagających uwagi.
+   Wszystkie komponenty w globals.css odwołują się wyłącznie do tych tokenów.
+   ========================================================================== */
+
+:root {
+  --font-sans: var(--font-onest), "Segoe UI Variable Text", "Segoe UI", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --radius-card: 14px;
+  --radius-hero: 18px;
+  --radius-control: 9px;
+}
+
+/* ----- Jasny motyw (domyślny) ----- */
+:root, html[data-theme="light"] {
+  color-scheme: light;
+  --canvas: #f4f4f5;
+  --ink: #111113;
+  --ink-2: #44534e;
+  --ink-3: #6e7c77;
+  --ink-4: #9aa6a1;
+  --line: #e1e6e3;
+  --line-strong: #c9d1cd;
+  --track: #e6ebe8;
+
+  --surface: #ffffff;
+  --surface-2: #f8faf9;
+  --surface-3: #eef2f0;
+  --surface-solid: #ffffff;
+  --hover-soft: #eef4f1;
+  --field-bg: #ffffff;
+  --field-line: #cfd7d3;
+
+  --accent: #2f6fe0;
+  --accent-ink: #2559b8;
+  --accent-soft: #e8effc;
+  --accent-line: #b9cdf5;
+  --accent-grad: #2f6fe0;
+  --accent-shadow: 0 1px 0 rgb(255 255 255 / 14%) inset, 0 1px 2px rgb(0 0 0 / 18%);
+  --on-accent: #ffffff;
+  --focus-ring: #2f6fe0;
+  --focus-soft: rgb(47 111 224 / 18%);
+
+  --signal: #c9821f;
+  --signal-ink: #8a5510;
+  --signal-bg: #fbf1e2;
+  --signal-line: #ecc98f;
+
+  --ok: #1d7a4f;
+  --ok-soft: #d4eee0;
+  --ok-bg: #e9f6ef;
+  --ok-line: #b3dcc6;
+  --danger: #b3313b;
+  --danger-bg: #fbeced;
+  --danger-line: #efc2c6;
+  --warn: #8a5510;
+  --warn-bg: #fbf1e2;
+  --warn-line: #ecc98f;
+
+  --chart-1: #2f6fe0;
+  --chart-2: #c9821f;
+  --chart-3: #5b7fb5;
+
+  --selection-bg: rgb(47 111 224 / 20%);
+  --selection-ink: #111113;
+
+  --topbar-bg: rgb(244 246 245 / 92%);
+  --glass-edge: none;
+  --shadow-soft: 0 1px 2px rgb(0 0 0 / 6%);
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 4%);
+  --shadow-raised: 0 1px 2px rgb(0 0 0 / 5%), 0 12px 32px -18px rgb(0 0 0 / 28%);
+  --shadow-hero: 0 1px 2px rgb(0 0 0 / 5%), 0 18px 40px -24px rgb(0 0 0 / 30%);
+
+  --blur-card: none;
+  --blur-panel: none;
+  --blur-bar: blur(10px);
+}
+
+/* ----- Ciemny motyw ----- */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --canvas: #0d1513;
+  --ink: #e8efec;
+  --ink-2: #b2c0bb;
+  --ink-3: #84948e;
+  --ink-4: #5b6a65;
+  --line: #22302c;
+  --line-strong: #33433e;
+  --track: #22302c;
+
+  --surface: #131d1a;
+  --surface-2: #17221f;
+  --surface-3: #1b2824;
+  --surface-solid: #131d1a;
+  --hover-soft: #1c2a26;
+  --field-bg: #0f1816;
+  --field-line: #2f3f3a;
+
+  --accent: #5b8def;
+  --accent-ink: #f2f2f3;
+  --accent-soft: #16213a;
+  --accent-line: #2b3f6b;
+  --accent-grad: #5b8def;
+  --accent-shadow: 0 1px 0 rgb(255 255 255 / 10%) inset;
+  --on-accent: #ffffff;
+  --focus-ring: #f2f2f3;
+  --focus-soft: rgb(91 141 239 / 22%);
+
+  --signal: #e7a54a;
+  --signal-ink: #f0bd73;
+  --signal-bg: #2a2113;
+  --signal-line: #5a4320;
+
+  --ok: #74d3a5;
+  --ok-soft: #173326;
+  --ok-bg: #142a20;
+  --ok-line: #285440;
+  --danger: #f29aa1;
+  --danger-bg: #2c1718;
+  --danger-line: #5a2a2e;
+  --warn: #f0bd73;
+  --warn-bg: #2a2113;
+  --warn-line: #5a4320;
+
+  --chart-1: #5b8def;
+  --chart-2: #e7a54a;
+  --chart-3: #8eaee0;
+
+  --selection-bg: rgb(91 141 239 / 30%);
+  --selection-ink: #ffffff;
+
+  --topbar-bg: rgb(13 21 19 / 90%);
+  --shadow-soft: 0 1px 2px rgb(0 0 0 / 40%);
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 30%);
+  --shadow-raised: 0 16px 36px -20px rgb(0 0 0 / 80%);
+  --shadow-hero: 0 22px 48px -24px rgb(0 0 0 / 85%);
+}
+
+/* ----- Sosnowa lada: sidebar jest ciemny w obu motywach ----- */
+:root, html[data-theme="light"], html[data-theme="dark"] {
+  --sidebar-bg: #111113;
+  --sidebar-ink: #ededef;
+  --sidebar-ink-2: #a1a1a8;
+  --sidebar-ink-3: #86868e;
+  --sidebar-line: #2a2a30;
+  --sidebar-hover: #1f1f24;
+  --sidebar-active: #ededef;
+  --sidebar-active-ink: #111113;
+  --sidebar-shadow: none;
+}
+
+html { background: var(--canvas); }
+html[data-theme="light"] body, html[data-theme="dark"] body { color: var(--ink); background: var(--canvas); }
+
+/* Etykiety sekcji: zwykła wielkość liter zamiast rozstrzelonych kapitalików. */
+.eyebrow {
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+}
+.content .eyebrow { color: var(--accent-ink); }
+
+html[data-theme="dark"] select option { color: var(--ink); background: var(--surface-solid); }
+html[data-theme="dark"] input[type=date]::-webkit-calendar-picker-indicator,
+html[data-theme="dark"] input[type=time]::-webkit-calendar-picker-indicator,
+html[data-theme="dark"] input[type=datetime-local]::-webkit-calendar-picker-indicator { filter: invert(.85); }
+
+.theme-transition, .theme-transition *, .theme-transition *::before, .theme-transition *::after {
+  transition: background-color 200ms ease, border-color 200ms ease, color 160ms ease !important;
+}
