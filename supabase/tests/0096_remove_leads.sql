@@ -1,0 +1,13 @@
+begin;
+set local search_path=public,extensions,pg_temp;
+select plan(8);
+select hasnt_table('public','leads','the table of saved companies is gone');
+select hasnt_table('public','lead_searches','the search history is gone');
+select hasnt_function('public','touch_leads_updated_at','its trigger function is gone');
+select hasnt_function('asystent_private','leads_access','its access check is gone');
+select is((select count(*)::integer from public.system_feature_flags where feature_key='leads'),0,'the feature no longer exists');
+select is((select (select count(*) from public.organization_feature_entitlements where feature_key='leads')+(select count(*) from public.user_feature_overrides where feature_key='leads'))::integer,0,'nobody keeps access to it');
+select is((select count(*)::integer from public.system_admin_packages where 'leads'=any(feature_keys)),0,'no package promises it');
+select unalike(public.get_package_offers()::text,'%Leady%','the price list does not mention it');
+select * from finish();
+rollback;

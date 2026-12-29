@@ -1,0 +1,56 @@
+name: Testy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Nowszy zapis przerywa testy starszego, żeby nie zużywać minut.
+concurrency:
+  group: testy-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NEXT_TELEMETRY_DISABLED: 1
+
+jobs:
+  aplikacja:
+    name: Typy, lint, testy i build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Typy
+        run: npx tsc --noEmit
+      # Każdy krok działa także wtedy, gdy poprzedni się nie udał, więc od razu widać wszystkie błędy.
+      - name: Lint
+        if: ${{ !cancelled() }}
+        run: npm run lint
+      - name: Testy
+        if: ${{ !cancelled() }}
+        run: npm test
+      - name: Build
+        if: ${{ !cancelled() }}
+        run: npm run build
+
+  baza:
+    name: Migracje i testy bazy
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      # Wersja z package-lock.json, ta sama co na komputerze.
+      - uses: supabase/setup-cli@v3
+      - name: Baza od zera ze wszystkich migracji
+        run: supabase db start
+      - name: Testy SQL
+        run: supabase test db

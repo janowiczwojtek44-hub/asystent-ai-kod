@@ -1,0 +1,127 @@
+/* ==========================================================================
+   Kto czeka na odpowiedź (wait-).
+   U góry liczba i tłum: każda osoba, która napisała, jest kółkiem. Kto ma odpowiedź, jest
+   małym spokojnym kółkiem. Kto czeka, jest większy, bursztynowy i ma inicjały.
+   Niżej jedna karta z osobami: po lewej pytanie, po prawej gotowa odpowiedź.
+   ========================================================================== */
+
+.wait-back { margin-left: -10px; }
+.wait-checked { margin-right: 6px; color: var(--ink-3); font-size: 13px; }
+
+/* ---------- Liczba i tłum ---------- */
+.wait-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); align-items: center; gap: 24px 40px; min-height: 232px; padding: 30px 32px; }
+.wait-hero:not(:has(> .wait-crowd)) { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+.wait-hero h1 { margin: 0; font-size: clamp(22px, 2.3vw, 28px); font-weight: 700; line-height: 1.2; letter-spacing: -.02em; text-wrap: balance; }
+.wait-hero h1 strong { display: block; margin-bottom: 4px; color: var(--signal); font-size: clamp(64px, 8.6vw, 104px); font-weight: 700; line-height: .92; letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
+.ww { margin-top: 34px; box-shadow: var(--shadow, none); }
+.wait-hero p.ww-count { max-width: none; margin: 0; color: var(--ink); font-size: clamp(22px, 2.3vw, 28px); font-weight: 700; line-height: 1.2; letter-spacing: -.02em; }
+.ww-count strong { display: block; margin-bottom: 4px; color: var(--signal); font-size: clamp(64px, 8.6vw, 104px); line-height: .92; letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
+.ww.is-armed > .wait-crowd { opacity: 0; }
+.wait-hero.is-clear h1 { color: var(--ok); }
+.wait-hero p { max-width: 54ch; margin: 12px 0 0; color: var(--ink-2); font-size: 15px; line-height: 1.55; text-wrap: pretty; }
+.wait-hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 18px; }
+.wait-hero-actions .primary-button { width: auto; }
+.wait-hero-actions small { flex: 1 1 220px; max-width: 40ch; color: var(--ink-3); font-size: 13px; line-height: 1.5; }
+.wait-hero p.wait-step { display: flex; align-items: center; gap: 8px; margin-top: 16px; color: var(--ink); font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.wait-step .app-icon { flex: none; color: var(--accent-ink); }
+.app-icon.is-writing { animation: wait-write 1.6s ease-in-out infinite; }
+@keyframes wait-write { 50% { opacity: .4; } }
+
+.wait-progress { display: block; height: 6px; margin-top: 18px; overflow: hidden; border-radius: 99px; background: var(--track); }
+.wait-progress i { display: block; height: 100%; border-radius: inherit; background: var(--accent); transition: width 600ms var(--ease-ios); }
+.wait-progress.is-open i { width: 34%; animation: wait-search 1.5s var(--ease-ios) infinite; }
+@keyframes wait-search { from { translate: -100% 0; } to { translate: 300% 0; } }
+
+/* Małe pole siatki to jedna osoba z odpowiedzią. Kto czeka, zajmuje dwa na dwa, a luki wypełniają następni. */
+.wait-crowd { --cell: calc(var(--size, 19) * 1px); display: grid; grid-template-columns: repeat(auto-fill, var(--cell)); grid-auto-rows: var(--cell); grid-auto-flow: dense; justify-content: center; align-content: center; gap: 5px; max-height: 296px; overflow: hidden; }
+.wait-crowd > i { place-self: center; width: 60%; height: 60%; border-radius: 50%; background: var(--track); transition: background-color 500ms ease; }
+.wait-crowd > i.is-late { width: 80%; height: 80%; background: var(--signal); }
+.wait-crowd > b { grid-area: span 2 / span 2; display: grid; place-items: center; border-radius: 50%; color: #241603; background: #e7a54a; font-size: calc(var(--cell) * .68); font-weight: 750; letter-spacing: -.02em; }
+.wait-crowd > b.is-ok { color: var(--ok); background: var(--ok-bg); }
+.wait-crowd-more { grid-column: 1 / -1; align-self: center; color: var(--ink-3); font-size: 13px; text-align: center; white-space: nowrap; }
+/* Jedno wejście: najpierw wszyscy, potem po kolei ci, którzy czekają, w takt liczby obok. */
+.wait-crowd.is-new > i { animation: pop 420ms var(--ease-ios) calc(var(--at) * 620ms) backwards; }
+.wait-crowd.is-new > b { animation: pop 620ms var(--bounce) calc(760ms + var(--turn) * var(--beat, 120ms)) backwards; }
+.wait-crowd > b.is-ok { animation: pop 520ms var(--bounce) backwards; }
+.wait-crowd.is-looking > i { animation: wait-look 1.8s ease-in-out calc(var(--at) * 1.2s) infinite; }
+@keyframes wait-look { 0%, 60%, 100% { background: var(--track); } 25% { background: var(--accent); } }
+
+/* ---------- Osoby, które czekają ---------- */
+.wait-list { overflow: visible; }
+.wait-list > .ws-older { border-radius: 0 0 var(--radius-card) var(--radius-card); }
+.wait-talk { display: grid; grid-template-rows: 1fr; transition: grid-template-rows 320ms var(--ease-ios), opacity 240ms ease; }
+.wait-talk + .wait-talk { border-top: 1px solid var(--line); }
+.wait-talk > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); gap: 18px 36px; min-width: 0; min-height: 0; padding: 26px 32px; }
+.wait-talk.is-leaving { grid-template-rows: 0fr; opacity: 0; pointer-events: none; }
+.wait-talk.is-leaving > div { overflow: hidden; padding-block: 0; transition: padding 320ms var(--ease-ios); }
+
+.wait-said { min-width: 0; }
+.wait-said header { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.wait-said header > div { flex: 1 1 auto; min-width: 0; }
+/* Ten sam kolor co w tłumie u góry: to są te osoby. */
+.wait-face { display: grid; flex: none; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: #241603; background: #e7a54a; font-size: 14px; font-weight: 750; letter-spacing: -.02em; }
+.wait-said h3 { margin: 0; font-size: 16px; font-weight: 650; line-height: 1.35; overflow-wrap: anywhere; }
+.wait-said header p { margin: 1px 0 0; overflow: hidden; color: var(--ink-3); font-size: 13px; line-height: 1.4; text-overflow: ellipsis; white-space: nowrap; }
+.wait-since { flex: none; align-self: flex-start; padding: 4px 10px; border-radius: 99px; color: var(--signal-ink); background: var(--signal-bg); font-size: 12.5px; font-weight: 650; white-space: nowrap; }
+.wait-said h4 { margin: 16px 0 0; font-size: 14.5px; font-weight: 650; line-height: 1.45; overflow-wrap: anywhere; }
+.wait-said-text { margin-top: 14px; }
+.wait-said h4 + .wait-said-text { margin-top: 6px; }
+.wait-said-text p { max-width: 62ch; margin: 0; color: var(--ink-2); font-size: 14.5px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+.wait-said-text time { display: block; margin-bottom: 2px; color: var(--ink-3); font-size: 12.5px; }
+.wait-said > .text-link { display: inline-block; margin-top: 14px; font-size: 13.5px; }
+
+.wait-answer { display: grid; align-content: start; gap: 10px; min-width: 0; }
+.wait-hint { display: flex; align-items: flex-start; gap: 8px; min-height: 24px; margin: 0; color: var(--ink-2); font-size: 13.5px; line-height: 1.5; }
+.wait-hint .app-icon { flex: none; margin-top: 2px; color: var(--accent-ink); }
+.wait-hint.is-wait .app-icon, .wait-hint.is-wait strong { color: var(--signal-ink); }
+.wait-answer .ibx-reply { max-height: 420px; padding: 13px 16px; }
+.wait-answer .ibx-actions .ws-menu { margin-left: auto; }
+
+/* ---------- Kto nie czeka ---------- */
+.wait-extra { padding: 8px 32px; }
+.wait-extra > .ui-switch-row, .wait-extra > label { padding: 12px 0; }
+.wait-extra details + details { border-top: 1px solid var(--line); }
+.wait-extra summary { display: flex; align-items: center; gap: 6px; min-height: 48px; list-style: none; color: var(--ink-2); font-size: 14.5px; font-weight: 600; cursor: pointer; }
+.wait-extra summary::-webkit-details-marker { display: none; }
+.wait-extra summary .app-icon { transition: rotate 320ms var(--ease-ios); }
+.wait-extra details[open] summary { color: var(--ink); }
+.wait-extra details[open] summary .app-icon { rotate: 180deg; }
+.wait-extra details > p { margin: 0 0 6px; color: var(--ink-3); font-size: 13.5px; line-height: 1.5; }
+.wait-extra details > .secondary-button { width: auto; margin: 10px 0 16px; }
+.wait-rows { margin: 0 0 12px; padding: 0; list-style: none; }
+.wait-rows li { display: flex; align-items: center; gap: 12px; min-height: 52px; }
+.wait-rows li + li { border-top: 1px solid var(--line); }
+.wait-rows a { display: grid; flex: 1 1 auto; min-width: 0; color: inherit; text-decoration: none; }
+.wait-rows :is(a strong, a span) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wait-rows strong { font-size: 14px; font-weight: 600; }
+.wait-rows a:hover strong { color: var(--accent-ink); }
+.wait-rows a span, .wait-rows time { color: var(--ink-3); font-size: 13px; }
+.wait-rows time { flex: none; white-space: nowrap; }
+
+@media (max-width: 1080px) {
+  .wait-talk > div { grid-template-columns: minmax(0, 1fr); padding: 22px 24px; }
+  .wait-hero { gap: 22px 28px; padding: 26px 24px; }
+  .wait-extra { padding-inline: 24px; }
+}
+@media (max-width: 760px) {
+  .wait-hero { grid-template-columns: minmax(0, 1fr); min-height: 0; padding: 22px 18px 20px; }
+  .wait-hero h1 strong { font-size: 84px; }
+  .wait-hero-actions .primary-button { flex: 1 1 100%; min-height: var(--touch); }
+  .wait-crowd { --cell: calc(var(--size, 19) * .72px); justify-content: start; align-content: start; max-height: 200px; }
+  .wait-crowd-more { text-align: left; }
+  .wait-talk > div { gap: 16px; padding: 20px 18px; }
+  .wait-said header { flex-wrap: wrap; gap: 4px 12px; }
+  .wait-said header > div { flex: 1 1 0; }
+  .wait-answer .ibx-reply { max-height: 300px; }
+  .wait-answer .ibx-actions > .primary-button { flex: 1 1 100%; min-height: var(--touch); }
+  .wait-answer .ibx-actions > :is(.secondary-button, .text-button) { min-height: var(--touch); }
+  .wait-extra { padding-inline: 18px; }
+  .wait-checked { display: none; }
+  .wait-back { flex: none; margin-left: 0; }
+  .ws-bar:has(> .wait-back) .ws-tools { flex: 1 1 auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wait-crowd > *, .wait-crowd.is-looking > i, .app-icon.is-writing { animation: none !important; }
+  .wait-progress.is-open i { width: 100%; animation: none; opacity: .5; }
+  .wait-talk, .wait-talk.is-leaving > div { transition: none; }
+}

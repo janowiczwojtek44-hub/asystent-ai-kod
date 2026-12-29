@@ -1,0 +1,152 @@
+/* ==========================================================================
+   Ruch w całej aplikacji, w stylu iOS: szybki start, miękkie dojechanie, sprężyna tam,
+   gdzie coś się przesuwa. Każdy ruch odpowiada na kliknięcie albo pokazuje, skąd coś się wzięło.
+   Przy systemowym „ogranicz ruch” wszystko pojawia się od razu (koniec pliku).
+   ========================================================================== */
+
+:root {
+  --ease-ios: cubic-bezier(.32, .72, 0, 1);
+  --spring: linear(0, .074, .232, .411, .576, .714, .819, .895, .946, .978, .997, 1.007, 1.01, 1.011, 1.01, 1.008, 1.006, 1.004, 1.003, 1.002, 1.001, 1);
+  --bounce: linear(0, .091, .303, .553, .787, .97, 1.09, 1.15, 1.162, 1.143, 1.106, 1.065, 1.028, 1.001, .983, .975, .974, .978, .984, .991, .996, 1.001, 1.003, 1.004, 1.003, 1.002, 1);
+  interpolate-size: allow-keywords;
+}
+
+/* ---------- Wejście ekranu: karty wjeżdżają jedna po drugiej ---------- */
+/* Tylko „from” i wypełnienie wstecz: po ruchu nie zostaje żadne przesunięcie, które psułoby okna na środku ekranu. */
+@keyframes rise { from { opacity: 0; translate: 0 16px; } }
+@keyframes appear { from { opacity: 0; } }
+@keyframes pop { from { opacity: 0; scale: .3; } }
+.main-area :is(.content, .ws, .cal-page) > :not(.content, .ws, .cal-page, dialog, .ibx-modal, .inbox-confirm-backdrop, .welcome),
+.config-card, .auth-card, .admin-shell > *, [role="tabpanel"] > * { animation: rise 560ms var(--ease-ios) backwards; }
+.main-area .content > .welcome { animation: appear 320ms ease backwards; }
+.main-area :is(.content, .ws, .cal-page) > :nth-child(2) { animation-delay: 45ms; }
+.main-area :is(.content, .ws, .cal-page) > :nth-child(3) { animation-delay: 90ms; }
+.main-area :is(.content, .ws, .cal-page) > :nth-child(4) { animation-delay: 135ms; }
+.main-area :is(.content, .ws, .cal-page) > :nth-child(5) { animation-delay: 175ms; }
+.main-area :is(.content, .ws, .cal-page) > :nth-child(n + 6) { animation-delay: 210ms; }
+
+/* Po kliknięciu w menu stary ekran lekko się cofa, więc od razu widać, że coś się dzieje. */
+.main-area > :not(.topbar) { transition: opacity 240ms ease, scale 420ms var(--ease-ios); transform-origin: 50% 30vh; }
+html[data-leaving] .main-area > :not(.topbar) { opacity: .5; scale: .992; transition-delay: 70ms; }
+
+/* ---------- Dotknięcie: przycisk lekko się ugina i wraca ---------- */
+.ui-button, .primary-button, .secondary-button, .subtle-button, .danger-button, .auth-submit, .theme-toggle, .icon-button, .help-button > summary, .top-actions .user-avatar, .ui-sheet-close, .ibx-close, .ui-select-card, .rail-toggle {
+  transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease, opacity 200ms ease, scale 460ms var(--spring);
+}
+:is(.theme-toggle, .icon-button, .help-button > summary, .top-actions .user-avatar, .ui-sheet-close, .ibx-close):active { scale: .9; transition-duration: 200ms, 200ms, 200ms, 200ms, 90ms; }
+
+/* ---------- Menu boczne ---------- */
+.sidebar { transition: width 460ms var(--ease-ios), box-shadow 460ms ease; }
+.sidebar .nav-label { transition: opacity 160ms ease, transform 460ms var(--ease-ios); }
+.sidebar:is(.is-open, :has(:focus-visible)) .nav-label { transition: opacity 260ms ease 60ms, transform 460ms var(--ease-ios); }
+.sidebar :is(.nav-status, .nav-count, .nav-dot) { transition: opacity 200ms ease; }
+.sidebar .user-row form { transition: opacity 200ms ease, visibility 200ms; }
+.nav-item, .rail-upsell { transition: background-color 180ms ease, color 180ms ease; }
+.sidebar .nav-icon { transition: scale 460ms var(--spring); }
+.sidebar .nav-item:active .nav-icon { scale: .84; transition-duration: 90ms; }
+.sidebar .nav[data-pill="on"]::before { transition: transform 520ms var(--spring), height 300ms var(--ease-ios); }
+
+/* ---------- Dolny pasek ---------- */
+.tab-disc { transition: scale 520ms var(--bounce); }
+.tabbar-item:active .tab-disc { scale: .86; transition-duration: 90ms; }
+.tabbar[data-pill="on"]::before { transition: transform 520ms var(--spring), width 300ms var(--ease-ios); }
+.tabbar-item { transition: color 200ms ease; }
+.badge.is-new, .nav-dot.is-new { animation: pop 560ms var(--bounce) backwards; }
+
+/* ---------- Zakładki i przełączniki widoku: znacznik przejeżdża na wybraną opcję ---------- */
+.ui-tabs, .ui-segmented, .stats-kinds {
+  position: relative; isolation: isolate; display: flex; width: fit-content; max-width: 100%; min-width: 0; gap: 0; padding: 4px; overflow: auto hidden; border: 0; border-radius: 999px; background: var(--seg-track); scrollbar-width: none;
+}
+:is(.ui-tabs, .ui-segmented, .stats-kinds)::-webkit-scrollbar { display: none; }
+:is(.ui-tabs, .ui-segmented) button, .stats-kinds a {
+  position: relative; display: inline-flex; flex: 1 0 auto; align-items: center; justify-content: center; gap: 7px; min-height: 34px; padding: 0 15px; border: 0; border-radius: 999px;
+  color: var(--ink-2); background: none; font: inherit; font-size: 13.5px; font-weight: 600; line-height: 1.2; text-decoration: none; white-space: nowrap; cursor: pointer; transition: color 220ms ease;
+}
+.ui-tabs { margin-bottom: 18px; }
+.ui-tabs button { min-height: 38px; padding: 0 17px; font-size: 14px; }
+:is(.ui-tabs button, .ui-segmented button, .stats-kinds a):hover, .ui-tabs [aria-selected="true"], .ui-segmented [aria-pressed="true"], .stats-kinds [aria-current] { color: var(--ink); }
+:is(.ui-tabs button, .ui-segmented button, .stats-kinds a):focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; border-radius: 999px; }
+:is(.ui-tabs, .ui-segmented, .stats-kinds)[data-pill]::before {
+  content: ""; position: absolute; z-index: -1; top: 0; left: 0; width: var(--pill-w); height: var(--pill-h); border-radius: 999px; background: var(--seg-pill);
+  box-shadow: 0 2px 8px -3px rgb(0 0 0 / 35%); transform: translate(var(--pill-x), var(--pill-y));
+}
+:is(.ui-tabs, .ui-segmented, .stats-kinds)[data-pill="on"]::before { transition: transform 480ms var(--spring), width 480ms var(--spring); }
+/* Zanim przeglądarka zmierzy opcje, znacznik stoi po prostu pod wybraną. */
+.ui-tabs:not([data-pill]) [aria-selected="true"], .ui-segmented:not([data-pill]) [aria-pressed="true"], .stats-kinds:not([data-pill]) [aria-current] { background: var(--seg-pill); }
+.ui-tabs em { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; color: var(--ink-2); background: color-mix(in srgb, var(--ink) 11%, transparent); font-size: 12px; font-style: normal; font-weight: 700; font-variant-numeric: tabular-nums; }
+.ui-tabs em.is-call { color: var(--signal-ink); background: var(--signal-bg); }
+.ui-tabs em.is-problem { color: #fff; background: #d92c43; }
+
+/* ---------- Panele: wysuwają się z krawędzi i tak samo wracają ---------- */
+@keyframes sheet-side { from { translate: calc(100% + 24px) 0; } }
+@keyframes sheet-side-out { to { translate: calc(100% + 24px) 0; } }
+@keyframes sheet-up { from { translate: 0 100%; } }
+@keyframes sheet-up-out { to { translate: 0 100%; } }
+@keyframes alert-in { from { opacity: 0; scale: 1.14; } }
+@keyframes alert-out { to { opacity: 0; scale: .94; } }
+@keyframes shade { from { background-color: transparent; } }
+@keyframes shade-out { to { background-color: transparent; } }
+.ui-sheet::backdrop { animation: shade 420ms ease; }
+.ui-sheet-panel { animation: sheet-side 540ms var(--ease-ios); }
+:is(.inbox-confirm-backdrop, .ibx-modal) { animation: shade 260ms ease; }
+.inbox-confirm { animation: alert-in 340ms var(--ease-ios); }
+@media (min-width: 761px) { .ui-sheet-panel.is-center { animation: alert-in 340ms var(--ease-ios); } }
+.ibx-modal-card { animation: sheet-up 540ms var(--ease-ios); }
+@media (max-width: 760px) {
+  .ui-sheet-panel { animation-name: sheet-up; }
+  .is-leaving .ui-sheet-panel { animation-name: sheet-up-out; }
+}
+/* Kopia zamkniętego okna: dogrywa wyjście, choć samo okno już zniknęło. */
+.is-leaving { position: fixed !important; z-index: 95; inset: 0; pointer-events: none; }
+.is-leaving .ui-toasts { display: none; }
+.is-leaving:is(.ui-sheet) { display: block; background: rgb(0 0 0 / 55%); }
+.is-leaving:is(.ui-sheet, .inbox-confirm-backdrop, .ibx-modal) { animation: shade-out 300ms ease forwards; }
+.is-leaving .ui-sheet-panel { animation: sheet-side-out 340ms var(--ease-ios) forwards; }
+.is-leaving .inbox-confirm { animation: alert-out 200ms ease forwards; }
+@media (min-width: 761px) { .is-leaving .ui-sheet-panel.is-center { animation: alert-out 200ms ease forwards; } }
+.is-leaving .ibx-modal-card { animation: sheet-up-out 340ms var(--ease-ios) forwards; }
+
+/* Powiadomienia zjeżdżają z góry jak baner. */
+@keyframes banner-in { from { opacity: 0; translate: 0 calc(-100% - 24px); scale: .9; } }
+@keyframes banner-out { to { opacity: 0; translate: 0 calc(-100% - 24px); scale: .94; } }
+.ui-toast { animation: banner-in 620ms var(--spring); }
+.ui-toast.is-out { animation: banner-out 300ms var(--ease-ios) forwards; pointer-events: none; }
+
+/* ---------- Rozwijane fragmenty ---------- */
+@keyframes unfold { from { height: 0; opacity: 0; overflow: clip; } to { height: auto; overflow: clip; } }
+@supports (interpolate-size: allow-keywords) and selector(::details-content) {
+  details:not(.help-button, .tabbar-more)::details-content { height: 0; opacity: 0; overflow: clip; transition: height 340ms var(--ease-ios), opacity 220ms ease, content-visibility 340ms allow-discrete; }
+  details:not(.help-button, .tabbar-more)[open]::details-content { height: auto; opacity: 1; overflow: visible; animation: unfold 440ms var(--ease-ios); transition: none; }
+}
+/* „Pomoc” i „Więcej” wyrastają z przycisku. */
+@keyframes grow-down { from { opacity: 0; scale: .86; translate: 0 -8px; } }
+@keyframes grow-up { from { opacity: 0; scale: .9; translate: 0 24px; } }
+.help-button[open] > .help-menu { transform-origin: 85% 0; animation: grow-down 420ms var(--spring); }
+.tabbar-more[open] > nav { transform-origin: 90% 100%; animation: grow-up 460ms var(--spring); }
+@supports selector(::details-content) {
+  :is(.help-button, .tabbar-more)::details-content { opacity: 0; transition: opacity 180ms ease, content-visibility 180ms allow-discrete; }
+  :is(.help-button, .tabbar-more)[open]::details-content { opacity: 1; }
+}
+
+/* ---------- Przełącznik: gałka rozciąga się pod palcem ---------- */
+.ui-switch, input[type=checkbox][role=switch] { transition: background-color 300ms ease; }
+.ui-switch span, input[type=checkbox][role=switch]::before { border-radius: 999px; transition: transform 460ms var(--spring), width 260ms var(--ease-ios); }
+.ui-switch:active:not(:disabled) span, input[type=checkbox][role=switch]:active:not(:disabled)::before { width: 25px; }
+.ui-switch[aria-checked="true"]:active:not(:disabled) span, input[type=checkbox][role=switch]:checked:active:not(:disabled)::before { transform: translateX(11px); }
+
+/* ---------- Wykresy rosną od podstawy ---------- */
+@keyframes grow-y { from { transform: scaleY(0); } }
+@keyframes grow-x { from { transform: scaleX(0); } }
+:is(.stats-hours, .stats-days) i { transform-origin: 50% 100%; animation: grow-y 760ms var(--spring) 160ms backwards; }
+.stats-hours li:nth-child(n + 7) i, .stats-days li:nth-child(n + 3) i { animation-delay: 220ms; }
+.stats-hours li:nth-child(n + 13) i, .stats-days li:nth-child(n + 5) i { animation-delay: 280ms; }
+.stats-hours li:nth-child(n + 19) i, .stats-days li:nth-child(n + 7) i { animation-delay: 340ms; }
+.stats-bars th i { transform-origin: 0 50%; animation: grow-x 760ms var(--spring) 160ms backwards; }
+
+/* ---------- Zmiana motywu: nowe kolory rozlewają się od przycisku ---------- */
+html[data-reveal]::view-transition-old(root), html[data-reveal]::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after, ::backdrop { animation-delay: 0s !important; transition-delay: 0s !important; scale: none !important; }
+  *::details-content { animation: none !important; transition: none !important; }
+}

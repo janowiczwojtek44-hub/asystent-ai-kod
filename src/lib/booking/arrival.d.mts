@@ -1,0 +1,11 @@
+type Settings = { checkin_time: string; arrival_until: string };
+export declare function arrivalTimes(settings: Settings, after?: number): string[];
+export declare function arrivalPhone(settings: { arrival_phone?: string } | null | undefined, business: { phone?: string | null } | null | undefined): string;
+export declare function clockText(value: string | null | undefined): string | null;
+export declare function canChangeArrival(visit: { kind: string; status: string; startsAt: string }, settings: { ask_arrival: boolean } | null | undefined, now?: Date): boolean;
+export declare function arrivalChoices(visit: { startsAt: string }, settings: Settings, now?: Date): string[];
+export declare function byArrival(left: { kind: string; startsAt: string; arrival?: string | null }, right: { kind: string; startsAt: string; arrival?: string | null }): number;
+export declare const openTimes: (times: string[], day: string, now?: Date) => string[];
+export declare function arrivesAt(visit: { kind: string; startsAt: string; arrival?: string | null }): string;
+export declare const ARRIVAL_FIELD: string;
+export declare function askedFields<Field extends { key: string }>(fields: Field[], askArrival: boolean | undefined): Field[];

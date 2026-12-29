@@ -1,0 +1,30 @@
+-- Foundational tenant isolation checks (0001 objects under the final hardened schema).
+begin;
+set local search_path = public, extensions, pg_temp;
+create temp table foundation_fixtures(label text primary key, user_id uuid, organization_id uuid);
+insert into foundation_fixtures values ('owner',gen_random_uuid(),null),('other',gen_random_uuid(),null);
+insert into auth.users(id,aud,role,email,encrypted_password,email_confirmed_at,raw_app_meta_data,raw_user_meta_data,created_at,updated_at)
+select user_id,'authenticated','authenticated',label||'-'||user_id::text||'@test.invalid','',now(),'{}'::jsonb,'{}'::jsonb,now(),now() from foundation_fixtures;
+update foundation_fixtures f set organization_id=m.organization_id from public.organization_members m where m.user_id=f.user_id;
+grant select on foundation_fixtures to authenticated;
+select plan(14);
+select ok((select relrowsecurity from pg_class where oid='public.organizations'::regclass),'organizations has RLS enabled');
+select ok((select relrowsecurity from pg_class where oid='public.organization_members'::regclass),'organization memberships have RLS enabled');
+select ok((select relrowsecurity from pg_class where oid='public.business_profiles'::regclass),'business profiles have RLS enabled');
+select ok(to_regprocedure('asystent_private.is_org_member(uuid)') is not null,'the membership helper is in the private schema');
+select ok(not has_function_privilege('anon','public.create_initial_organization()','EXECUTE'),'anon cannot execute the organization trigger helper');
+select set_config('request.jwt.claim.sub',(select user_id::text from foundation_fixtures where label='owner'),true);
+select set_config('request.jwt.claims',jsonb_build_object('sub',(select user_id::text from foundation_fixtures where label='owner'),'role','authenticated')::text,true);
+set local role authenticated;
+select is((select count(*)::integer from public.organizations),1,'a user sees only their organization');
+select is((select count(*)::integer from public.organizations where id=(select organization_id from foundation_fixtures where label='other')),0,'another organization is hidden');
+select is((select count(*)::integer from public.organization_members),1,'a user sees their own membership');
+select is((select count(*)::integer from public.organization_members where organization_id=(select organization_id from foundation_fixtures where label='other')),0,'another organization membership is hidden');
+select is((select count(*)::integer from public.business_profiles),1,'a user sees their own company profile');
+select lives_ok(format('update public.organizations set name=%L where id=%L::uuid','Owner renamed',(select organization_id from foundation_fixtures where label='owner')),'an owner can rename their own organization');
+select lives_ok(format('update public.organizations set name=%L where id=%L::uuid','Must not change',(select organization_id from foundation_fixtures where label='other')),'a cross-organization rename is filtered by RLS');
+reset role;
+select is((select name from public.organizations where id=(select organization_id from foundation_fixtures where label='owner')),'Owner renamed','the owner rename is persisted');
+select is((select name from public.organizations where id=(select organization_id from foundation_fixtures where label='other')),'Moja firma','the cross-organization rename did not change the other tenant');
+select * from finish();
+rollback;

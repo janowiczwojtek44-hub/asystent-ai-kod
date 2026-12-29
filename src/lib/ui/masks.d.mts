@@ -1,0 +1,14 @@
+export type MaskKind = "date" | "phone" | "postal" | "nip" | "money";
+export function maskDate(value: string): string;
+export function maskPhone(value: string): string;
+export function maskPostalCode(value: string): string;
+export function maskNip(value: string): string;
+export function maskMoney(value: string): string;
+export function isValidDate(value: string): boolean;
+export function isValidPhone(value: string): boolean;
+export function isValidPostalCode(value: string): boolean;
+export function isValidNip(value: string): boolean;
+export const MASKS: Record<MaskKind, (value: string) => string>;
+export const VALIDATORS: Record<MaskKind, (value: string) => boolean>;
+export const PLACEHOLDERS: Record<MaskKind, string>;
+export const ERRORS: Record<MaskKind, string>;

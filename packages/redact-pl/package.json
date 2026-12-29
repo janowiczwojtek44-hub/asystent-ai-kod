@@ -1,0 +1,14 @@
+{
+  "name": "redact-pl",
+  "version": "1.0.0",
+  "description": "Ukrywa polskie dane osobowe (PESEL, dowód, konto, telefon, adres, imiona i nazwiska w odmianie) przed wysłaniem tekstu do AI i przywraca je w odpowiedzi.",
+  "keywords": ["polish", "pii", "rodo", "gdpr", "pesel", "redact", "anonymize", "pseudonymization", "llm", "ai", "privacy"],
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "exports": { ".": { "types": "./index.d.mts", "default": "./index.mjs" } },
+  "types": "./index.d.mts",
+  "files": ["index.mjs", "index.d.mts", "names.mjs", "patterns.mjs"],
+  "engines": { "node": ">=18" },
+  "scripts": { "test": "node --test test/*.test.mjs" }
+}

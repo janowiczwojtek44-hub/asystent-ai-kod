@@ -1,0 +1,11 @@
+export type Occasion = { date: string; name: string; note?: string; inDays: number };
+export type Trend = { topic: string; headline?: string };
+export declare function easterSunday(year: number): number;
+export declare function polishOccasions(year: number): Array<{ date: string; time: number; name: string; note?: string }>;
+export declare function localDate(now: Date, timeZone?: string): { year: number; month: number; day: number; time: number };
+export declare function seasonOf(month: number): "zima" | "wiosna" | "lato" | "jesień";
+export declare function upcomingOccasions(now: Date, options?: { timeZone?: string; days?: number }): Occasion[];
+export declare function parseTrendsRss(xml: unknown, limit?: number): Trend[];
+export declare const TRENDS_URL: string;
+export declare function fetchPolishTrends(fetchImpl?: typeof fetch, timeoutMs?: number): Promise<Trend[]>;
+export declare function buildContentContext(now: Date, options?: { timeZone?: string; trends?: Trend[] }): { today: string; season: string; upcomingOccasions: Occasion[]; trendingInPoland: Trend[] };

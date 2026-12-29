@@ -1,0 +1,203 @@
+/* ==========================================================================
+   Układ aplikacji po zalogowaniu.
+   Komputer: ciemne tło, pływające menu z lewej (same ikony, wysuwa się po najechaniu),
+   i jeden duży zaokrąglony panel z treścią.
+   Telefon: treść od krawędzi do krawędzi i pływający pasek na dole.
+   ========================================================================== */
+
+:root {
+  --frame: 0px;
+  --topbar-h: 60px;
+  /* Tyle miejsca zostawia treść pod spodem; na telefonie mieści się w nim dolny pasek. */
+  --dock-space: calc(var(--tabbar-h) + 22px + env(safe-area-inset-bottom));
+}
+@media (min-width: 761px) {
+  :root { --frame: 12px; --topbar-h: 78px; --dock-space: 56px; }
+}
+@media (min-width: 761px) and (max-height: 700px) {
+  :root { --topbar-h: 66px; }
+}
+.shell {
+  --z: var(--ui-zoom, 1);
+  --rail: calc(64px * var(--z));
+  --rail-open: calc(268px * var(--z));
+  --panel-left: calc(var(--frame) * 2 + var(--rail));
+  /* Gdzie zatrzymują się elementy przyklejone do góry: tuż pod nagłówkiem. */
+  --stick: calc(var(--frame) + var(--topbar-h) + 10px);
+}
+html:has(.shell), html[data-theme] body:has(.shell) { background: var(--outside); }
+html:has(.shell) { scrollbar-color: var(--chip) var(--outside); scrollbar-gutter: stable; }
+body:has(.shell) { scrollbar-color: color-mix(in srgb, var(--ink) 24%, transparent) transparent; }
+
+/* ---------- Panel ---------- */
+.main-area { min-width: 0; min-height: 100dvh; padding-top: var(--frame); background: var(--canvas); }
+.main-area .content { padding-top: 12px; padding-bottom: var(--dock-space); }
+.main-area > .topbar { zoom: var(--ui-zoom, 1); }
+.main-area > :is(.content, .trial-banner), .page-version > .content { zoom: var(--ui-zoom, 1); }
+
+@media (min-width: 761px) {
+  .main-area { margin: 0 var(--frame) 0 var(--panel-left); }
+  /* Rama panelu leży nad przewijaną treścią i zasłania wszystko, co wystaje poza zaokrąglone rogi. */
+  .shell::after {
+    content: ""; position: fixed; z-index: 30; inset: var(--frame) var(--frame) var(--frame) var(--panel-left);
+    border-radius: 30px; pointer-events: none;
+    box-shadow: inset 0 0 0 1px var(--sidebar-line), 0 0 0 100vmax var(--outside);
+  }
+}
+
+/* Pasek zapisu stoi nad dolną krawędzią, a na telefonie nad dolnym paskiem. */
+
+/* ---------- Nagłówek: ikona i nazwa ekranu, z prawej okrągłe przyciski ---------- */
+.topbar {
+  position: sticky; z-index: 20; top: var(--frame); display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  height: var(--topbar-h); padding: 0 max(clamp(16px, 3.2vw, 48px), calc((100% - var(--page-w)) / 2)); background: var(--canvas);
+}
+/* Treść chowa się pod nagłówkiem miękko, bez ostrej linii. */
+.topbar::after { content: ""; position: absolute; inset: 100% 0 auto; height: 18px; background: linear-gradient(to bottom, var(--canvas), transparent); pointer-events: none; }
+/* Otwarta „Pomoc” ma leżeć nad dolnym paskiem telefonu. */
+.topbar:has(.help-button[open]) { z-index: 46; }
+.topbar-title { display: flex; align-items: center; gap: 13px; min-width: 0; }
+.topbar-title > span { display: grid; place-items: center; flex: none; width: 42px; height: 42px; border-radius: 50%; color: var(--ink-2); background: var(--chip); }
+.topbar-title strong { overflow: hidden; color: var(--ink); font-size: 24px; font-weight: 600; line-height: 1.2; letter-spacing: -.015em; text-overflow: ellipsis; white-space: nowrap; }
+.topbar-title .narrow { display: none; }
+@media (max-width: 760px) { .topbar-title .wide { display: none; } .topbar-title .narrow { display: inline; } }
+.top-actions { display: flex; align-items: center; flex: none; gap: 8px; }
+.topbar .today { display: block; margin-right: 8px; color: var(--ink-3); font-size: 13.5px; white-space: nowrap; }
+.theme-toggle, .icon-button {
+  display: grid; place-items: center; flex: none; width: 42px; height: 42px; padding: 0; border: 0; border-radius: 50%;
+  color: var(--ink-2); background: var(--chip); cursor: pointer;
+}
+.theme-toggle:hover, .icon-button:hover { color: var(--ink); background: color-mix(in srgb, var(--chip), var(--ink) 9%); }
+.user-avatar { width: 42px; height: 42px; border-radius: 50%; color: #1f0f05; background: linear-gradient(160deg, #ffc48a, #f07a35); font-size: 15px; font-weight: 700; text-decoration: none; }
+/* Nazwa ekranu stoi już w nagłówku; tytuł strony zostaje dla czytników ekranu. */
+
+/* ---------- Pozycja menu: wspólna dla paska z boku i „Więcej” ---------- */
+.nav-item {
+  position: relative; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 0 12px; border: 0; border-radius: 999px;
+  color: var(--sidebar-ink-2); background: none; font: inherit; font-size: 14.5px; font-weight: 500; text-align: left; text-decoration: none; white-space: nowrap; cursor: pointer;
+}
+.nav-item:hover { color: var(--sidebar-ink); background: var(--sidebar-hover); }
+.nav-item.active { color: var(--sidebar-active-ink); font-weight: 600; }
+.nav-icon { display: grid; place-items: center; flex: none; width: 20px; height: 20px; }
+.nav-status { display: inline-flex; margin-left: auto; color: var(--sidebar-ink-3); font-size: 12px; }
+.nav-disabled { cursor: default; opacity: .55; }
+.nav-dot { position: absolute; top: 7px; left: 29px; width: 8px; height: 8px; border-radius: 50%; background: #ff4d5e; box-shadow: 0 0 0 2px var(--sidebar-bg); }
+.nav-item.active .nav-dot { box-shadow: 0 0 0 2px var(--sidebar-active); }
+.nav-count, .badge { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; color: #fff; background: #d92c43; font-size: 12px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.nav-count { margin-left: auto; }
+.nav-section-label { padding: 12px 12px 4px; color: var(--sidebar-ink-3); font-size: 12.5px; font-weight: 600; }
+.nav-section-gap { display: none; }
+
+/* ---------- Menu boczne ---------- */
+.sidebar { display: none; }
+@media (min-width: 761px) {
+  .sidebar {
+    position: fixed; z-index: 50; top: var(--frame); bottom: var(--frame); left: var(--frame); display: flex; flex-direction: column; gap: 10px;
+    width: 64px; padding: 10px; overflow: hidden; border-radius: 32px; color: var(--sidebar-ink); background: var(--sidebar-bg);
+    box-shadow: inset 0 0 0 1px var(--sidebar-line); zoom: var(--ui-zoom, 1); contain: layout;
+  }
+  .sidebar:is(.is-open, :has(:focus-visible)) { width: 268px; box-shadow: inset 0 0 0 1px var(--sidebar-line), 0 30px 70px -20px rgb(0 0 0 / 65%); }
+  /* Cień paska jest rysowany pod spodem, więc obwódkę dokładamy nad zawartością. */
+  .sidebar .nav-label { min-width: 0; opacity: 0; transform: translateX(-8px); }
+  .sidebar:is(.is-open, :has(:focus-visible)) .nav-label { opacity: 1; transform: none; }
+  .sidebar :is(.nav-status, .nav-count) { opacity: 0; }
+  .sidebar:is(.is-open, :has(:focus-visible)) :is(.nav-status, .nav-count) { opacity: 1; }
+  .sidebar:is(.is-open, :has(:focus-visible)) .nav-dot { opacity: 0; }
+
+  .rail-brand { display: flex; align-items: center; flex: none; gap: 12px; height: 44px; padding: 0 4px; border-radius: 999px; color: var(--sidebar-ink); text-decoration: none; white-space: nowrap; }
+  html[data-theme] .rail-brand .brand-mark { width: 36px; height: 36px; border-radius: 12px; }
+  .sidebar .nav-label:has(> small) { display: grid; line-height: 1.3; }
+  .sidebar .nav-label strong { overflow: hidden; font-size: 14.5px; font-weight: 600; text-overflow: ellipsis; }
+  .sidebar .nav-label small { overflow: hidden; color: var(--sidebar-ink-3); font-size: 12.5px; text-overflow: ellipsis; }
+
+  /* Pozycje dzielą wysokość między siebie, żeby całe menu mieściło się bez przewijania także na niskim laptopie. */
+  .sidebar .nav { position: relative; display: flex; flex: 1 1 auto; flex-direction: column; gap: 2px; min-height: 0; overflow: hidden auto; scrollbar-width: none; }
+  .sidebar .nav::-webkit-scrollbar { display: none; }
+  .sidebar .nav-item { flex: 0 1 44px; min-height: 30px; }
+  .sidebar .nav-section-label { display: none; }
+  .sidebar .nav-section-gap { display: block; flex: none; height: 1px; margin: 6px 12px; background: var(--sidebar-line); }
+  /* Znacznik wybranego ekranu przejeżdża między pozycjami. */
+  .sidebar .nav[data-pill]::before { content: ""; position: absolute; top: 0; right: 0; left: 0; height: var(--pill-h); border-radius: 999px; background: var(--sidebar-active); transform: translateY(var(--pill-y)); }
+  .sidebar .nav:not([data-pill]) .nav-item.active { background: var(--sidebar-active); }
+  .sidebar .nav-item.active:hover { background: none; }
+
+  .sidebar-bottom { display: grid; flex: none; gap: 6px; }
+  .rail-upsell { display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 4px; border-radius: 999px; color: var(--sidebar-ink); text-decoration: none; white-space: nowrap; }
+  .rail-upsell:hover { background: var(--sidebar-hover); }
+  .rail-upsell-icon { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 50%; color: #3a2405; background: linear-gradient(160deg, #ffdc93, #f0a93c); }
+  .rail-upsell .nav-label small { color: var(--signal-ink); font-weight: 600; }
+  .user-row { display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 4px; white-space: nowrap; }
+  .user-row .user-avatar { flex: none; width: 36px; height: 36px; font-size: 14px; }
+  .user-row .nav-label { flex: 1 1 0; }
+  .user-row form { display: grid; visibility: hidden; opacity: 0; }
+  .sidebar:is(.is-open, :has(:focus-visible)) .user-row form { visibility: visible; opacity: 1; }
+  .user-row .icon-button { width: 36px; height: 36px; background: none; }
+  .user-row .icon-button:hover { background: var(--sidebar-active); }
+  .sidebar :focus-visible { outline-offset: -2px; border-radius: 999px; }
+
+  /* Tablet nie ma najechania, więc menu otwiera przycisk. */
+  .rail-toggle { display: none; }
+}
+@media (min-width: 761px) and (hover: none) {
+  .rail-toggle { display: flex; align-items: center; flex: none; gap: 12px; height: 40px; padding: 0 12px; border: 0; border-radius: 999px; color: var(--sidebar-ink-2); background: none; font: inherit; font-size: 14px; white-space: nowrap; cursor: pointer; }
+  .rail-toggle > span:first-child { flex: none; width: 20px; height: 14px; border-block: 2px solid currentColor; background: linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat; }
+}
+@media (min-width: 761px) and (max-height: 700px) {
+  .sidebar { gap: 6px; padding-block: 8px; }
+  .sidebar .nav-section-gap { margin-block: 3px; }
+  .sidebar .nav { gap: 0; }
+}
+
+/* ---------- Kolorowe ikony dolnego paska ---------- */
+.tab-disc { display: grid; place-items: center; flex: none; border-radius: 50%; color: #fff; background: linear-gradient(170deg, var(--hue-1), var(--hue-2)); box-shadow: inset 0 1px 0 rgb(255 255 255 / 32%), inset 0 0 0 1px rgb(255 255 255 / 8%); }
+html[data-theme] .tab-disc .brand-mark { width: 100%; height: 100%; border-radius: 50%; background: none; }
+.tab-disc .brand-mark svg { width: 56%; height: 56%; }
+.hue-night { --hue-1: #4a6ad6; --hue-2: #17205c; }
+.hue-blue { --hue-1: #7cc6fb; --hue-2: #2a7ddb; }
+.hue-paper { --hue-1: #ffffff; --hue-2: #dcd7e0; }
+.hue-paper .tab-disc { color: #ef3f45; }
+.hue-orange { --hue-1: #ffc27a; --hue-2: #ec7424; }
+.hue-gray { --hue-1: #8d8492; --hue-2: #57505c; }
+
+/* ---------- Dolny pasek na telefonie ---------- */
+@media (min-width: 761px) { .tabbar { display: none; } }
+@media (max-width: 760px) {
+  .topbar { gap: 10px; padding: 0 14px; }
+  .topbar .today, .topbar .user-avatar { display: none; }
+  .topbar-title { gap: 10px; }
+  .topbar-title > span { width: 38px; height: 38px; }
+  .topbar-title strong { font-size: 19px; }
+  .tabbar {
+    position: fixed; z-index: 45; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); left: 10px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+    height: var(--tabbar-h); padding: 5px; border: 1px solid var(--dock-line); border-radius: 26px; background: var(--dock-bg);
+    box-shadow: 0 18px 44px -14px rgb(0 0 0 / 60%); -webkit-backdrop-filter: blur(26px) saturate(1.6); backdrop-filter: blur(26px) saturate(1.6);
+  }
+  .tabbar-item { position: relative; z-index: 1; display: grid; align-content: center; justify-items: center; gap: 3px; height: 100%; border-radius: 20px; color: var(--ink-2); font-size: 11.5px; font-weight: 600; line-height: 1.2; text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .tabbar-item .tab-disc { width: 30px; height: 30px; }
+  .tabbar-item .tab-disc .app-icon { width: 17px !important; height: 17px !important; }
+  .tabbar-item.active, .tabbar-more[open] > .tabbar-item { color: var(--ink); }
+  .tabbar-item.nav-locked .tab-disc { filter: grayscale(1); opacity: .6; }
+  .tabbar-item .badge { position: absolute; top: 2px; left: calc(50% + 6px); min-width: 18px; height: 18px; padding: 0 5px; font-size: 11px; }
+  .tabbar[data-pill]::before { content: ""; position: absolute; top: 0; left: 0; width: var(--pill-w); height: var(--pill-h); border-radius: 20px; background: color-mix(in srgb, var(--chip), var(--ink) 6%); transform: translate(var(--pill-x), var(--pill-y)); }
+  .tabbar:not([data-pill]) .tabbar-item.active { background: color-mix(in srgb, var(--chip), var(--ink) 6%); }
+  .tabbar-more { display: contents; }
+  .tabbar-more > summary { list-style: none; }
+  .tabbar-more > summary::-webkit-details-marker { display: none; }
+  .tabbar-more > nav {
+    position: absolute; right: 0; bottom: calc(100% + 10px); left: 0; display: grid; gap: 2px; max-height: calc(100dvh - var(--dock-space) - 24px); padding: 10px; overflow-y: auto; overscroll-behavior: contain;
+    border: 1px solid var(--dock-line); border-radius: 26px; background: var(--surface-solid); box-shadow: var(--shadow-raised);
+  }
+  .tabbar-more .nav-item { min-height: 48px; padding: 0 14px; font-size: 15px; }
+  .tabbar-more .nav-item.active { background: var(--sidebar-active); }
+  .tabbar-more .nav-dot { display: none; }
+  .tabbar-more form { margin-top: 4px; padding-top: 6px; border-top: 1px solid var(--line); }
+}
+
+@media print {
+  .sidebar, .tabbar, .topbar, .shell::after { display: none !important; }
+  .main-area { margin: 0; padding: 0; }
+}
+@media (forced-colors: active) {
+  .sidebar, .tabbar { border: 1px solid CanvasText; }
+  .sidebar .nav[data-pill]::before { border: 1px solid Highlight; }
+}

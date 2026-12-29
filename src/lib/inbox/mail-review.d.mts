@@ -1,0 +1,13 @@
+import type { InboxHeader, SentMail } from "../integrations/mail-protocols.mjs";
+import type { ConversationRow } from "./conversation.mjs";
+import type { ExclusionRule } from "./exclusions.mjs";
+export const REVIEW_DAYS: 30;
+export const REVIEW_LIMIT: 60;
+export function isPerson(entry: Pick<InboxHeader, "from" | "machine">, context: { own: string; rules?: ExclusionRule[] }): boolean;
+export type MailboxReview = { /** Ile osób napisało. */ people: number; answered: number; waiting: number; /** Ile z czekających obejmuje `ids`. */ listed: number; ids: string[] };
+export function messageKey(id: string | null | undefined): string;
+export function reviewMailbox(input: { inbox: InboxHeader[]; sent: SentMail[] | null; from?: string | null; own: string; rules?: ExclusionRule[]; done?: Set<string>; closed?: Set<string>; noise?: Set<string>; limit?: number }): MailboxReview;
+export function withoutNotices(sent: SentMail[] | null, notices: Array<{ recipient: string; sent_at: string | null }>): SentMail[] | null;
+type OpenCase = ConversationRow & { answered_elsewhere_at?: string | null };
+export function answeredOutside<Row extends OpenCase>(cases: Row[], sent: SentMail[] | null): Array<{ item: Row; at: string }>;
+export function outsideContact(item: OpenCase, sent: SentMail[] | null): "answered" | "contacted" | "free";

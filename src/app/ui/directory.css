@@ -1,0 +1,59 @@
+/* ==========================================================================
+   Klienci: kartoteka jak pudełko z fiszkami. Litera stoi z boku, a rzędy mają stałe kolumny,
+   więc widać od razu, kto kiedy był, kto ma termin i ile zostawił.
+   ========================================================================== */
+.dir { --dir-cols: 38px minmax(0, 2.1fr) minmax(0, 1fr) minmax(0, 1fr) 64px 92px; }
+.dir-head { display: flex; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+.dir-head .ws-search { flex: 1 1 auto; min-height: 42px; }
+.dir-cols, .dir-row { display: grid; grid-template-columns: var(--dir-cols); align-items: center; gap: 0 18px; }
+.dir-cols { padding: 12px 20px 8px; color: var(--ink-3); font-size: 12.5px; font-weight: 600; }
+.dir-cols.has-letters { padding-left: 64px; }
+.dir-cols > :first-child { grid-column: 1 / 3; }
+.dir-cols > :nth-last-child(-n+2) { text-align: right; }
+
+.dir-group.has-letter { display: grid; grid-template-columns: 52px minmax(0, 1fr); border-top: 1px solid var(--line); }
+.dir-group > h3 { position: sticky; top: calc(var(--topbar-h, 60px) + 8px); align-self: start; margin: 0; padding: 15px 0 10px 20px; color: var(--accent-ink); font-size: 24px; font-weight: 700; line-height: 1.1; letter-spacing: -.02em; }
+.dir-group:not(.has-letter) { padding: 0 8px 8px; }
+.dir-group.has-letter > div { padding: 4px 8px 4px 0; }
+
+.dir-row { position: relative; width: 100%; min-height: 62px; padding: 9px 12px; border: 0; border-radius: 16px; color: var(--ink-2); background: none; font-size: 14px; text-align: left; cursor: pointer; transition: background-color 120ms ease; }
+.dir-row + .dir-row::before { content: ""; position: absolute; top: 0; right: 12px; left: 68px; height: 1px; background: var(--line); }
+.dir-row:hover { background: var(--hover-soft); }
+.dir-row:hover::before, .dir-row:hover + .dir-row::before { opacity: 0; }
+.dir-row:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -3px; }
+.dir-who { display: grid; gap: 1px; min-width: 0; }
+.dir-who > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dir-who strong { color: var(--ink); font-size: 15px; font-weight: 600; }
+.dir-who span { color: var(--ink-3); font-size: 13px; font-variant-numeric: tabular-nums; }
+.dir-last { display: grid; min-width: 0; }
+.dir-last small { color: var(--warn); font-size: 12.5px; font-weight: 600; }
+.dir-next .ws-state { font-size: 14px; font-weight: 500; }
+.dir-next .is-ready { font-weight: 600; }
+.dir-count, .dir-sum { color: var(--ink); text-align: right; font-variant-numeric: tabular-nums; }
+.dir-sum { font-weight: 600; white-space: nowrap; }
+
+@media (max-width: 860px) {
+  .dir-head { padding: 12px; }
+  .dir-head .ws-search { min-height: var(--touch); }
+  .dir-cols { display: none; }
+  .dir-group.has-letter { grid-template-columns: 34px minmax(0, 1fr); }
+  .dir-group > h3 { padding: 15px 0 10px 14px; font-size: 19px; }
+  .dir-group.has-letter > div { padding-right: 4px; }
+  .dir-row { grid-template-columns: 38px minmax(0, 1fr) auto; gap: 2px 12px; padding: 11px 8px; }
+  .dir-row + .dir-row::before { right: 8px; left: 58px; }
+  .dir-row > .ws-avatar { grid-row: 1 / 3; }
+  .dir-who { grid-row: 1 / 3; }
+  .dir-last { display: none; }
+  .dir-count { display: none; }
+  .dir-next { grid-column: 3; text-align: right; }
+  .dir-next .ws-state { font-size: 13px; }
+  .dir-sum { grid-column: 3; font-size: 13.5px; }
+}
+
+/* ---------- Karta klienta ---------- */
+.cli-top { display: grid; gap: 20px; }
+.cli-numbers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 24px; margin: 0; }
+.cli-numbers dt { color: var(--ink-2); font-size: 13.5px; }
+.cli-numbers dd { margin: 5px 0 0; font-size: 28px; font-weight: 650; line-height: 1.1; letter-spacing: -.03em; overflow-wrap: anywhere; }
+.cli-numbers .is-warn dd { color: var(--signal-ink); }
+@media (max-width: 560px) { .cli-numbers { gap: 0 12px; } .cli-numbers dd { font-size: 23px; } }

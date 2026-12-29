@@ -1,0 +1,163 @@
+/* Integracje: konta jak aplikacje na ekranie telefonu, a po otwarciu kroki na całą szerokość.
+   Jedno zdanie po co, jeden główny przycisk, reszta schowana pod „Co to jest i po co mi to?”. */
+.ws:has(> .apps.is-open) > .ws-bar { display: none; }
+.apps-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.apps-grid[hidden] { display: none; }
+/* Trzy konta w rzędzie, tak jak są podzielone: dwa rzędy bez dziury z boku. */
+@media (min-width: 861px) { .apps-grid .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.app-badge { display: grid; place-items: center; flex: 0 0 auto; border-radius: 27%; color: #fff; background: var(--app); box-shadow: inset 0 1px 0 rgb(255 255 255 / 22%); }
+.app-tile { gap: 3px; min-height: 190px; padding: 20px; }
+.app-tile > .app-badge { margin-bottom: 12px; }
+.app-tile strong { font-size: 17px; }
+.app-tile .ws-state { margin-top: auto; padding-top: 12px; font-size: 13.5px; }
+.app-tile:hover .app-badge { scale: 1.04; }
+.app-badge { transition: scale 260ms var(--ease-ios, ease); }
+.apps > .ws-pane > .ws-head { position: static; min-height: 76px; padding: 16px 22px; }
+.apps > .ws-pane .ws-head-who h2 { font-size: 18px; }
+.apps .ws-back { display: grid !important; place-items: center; flex: 0 0 auto; width: 40px; height: 40px; margin: 0 -2px 0 -8px; padding: 0; border: 0; border-radius: 50%; color: var(--accent-ink); background: none; cursor: pointer; }
+.apps .ws-back:hover { background: var(--hover-soft); }
+.apps .ws-body { overflow: visible; }
+.int-safe { margin-top: 10px; }
+.int-safe ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 40px; margin: 0; padding: 0; list-style: none; color: var(--ink-2); font-size: 14px; line-height: 1.55; }
+@media (max-width: 860px) {
+  .app-tile { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1px 14px; min-height: 0; padding: 14px 16px; }
+  .app-tile > .app-badge { grid-row: 1 / span 3; align-self: center; margin: 0; }
+  .app-tile .ws-state { padding-top: 2px; }
+  .apps > .ws-pane > .ws-head { padding: 12px 14px; }
+  .apps .ws-head > .app-badge { display: none; }
+  .int-safe ul { grid-template-columns: minmax(0, 1fr); }
+}
+
+.int-progress { flex: none; padding: 7px 14px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-ink); font-size: 13px; font-weight: 600; white-space: nowrap; }
+.int-pane { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.int-pane > :is(.int-purpose, .int-note, .int-account, .int-activity, .form-message) { max-width: 76ch; }
+.int-pane .form-message, .ws-body > .form-message { margin: 0; }
+.int-purpose { margin: 0; color: var(--ink); font-size: 14.5px; line-height: 1.55; }
+.int-purpose a { color: var(--accent-ink); font-weight: 600; text-decoration: underline; }
+.int-account { margin: 0; color: var(--ink-2); font-size: 14px; overflow-wrap: anywhere; }
+.int-account strong { color: var(--ink); font-weight: 600; }
+
+/* Status: zielony / szary / żółty / czerwony */
+.int-status { flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface-3); color: var(--ink-3); font-size: 12px; font-weight: 600; line-height: 1.3; white-space: nowrap; }
+.int-status-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.int-status.is-ok { background: var(--ok-bg); border-color: var(--ok-line); color: var(--ok); }
+.int-status.is-wait { background: var(--warn-bg); border-color: var(--warn-line); color: var(--warn); }
+.int-status.is-error { background: var(--danger-bg); border-color: var(--danger-line); color: var(--danger); }
+
+.int-activity { margin: 0; color: var(--ink-2); font-size: 12.5px; }
+.int-note { padding: 10px 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface-2); color: var(--ink-2); font-size: 13px; line-height: 1.5; }
+.int-note.is-error { background: var(--danger-bg); border-color: var(--danger-line); color: var(--danger); }
+.int-note.is-wait { background: var(--warn-bg); border-color: var(--warn-line); color: var(--warn); }
+.int-note a, .int-more-body a, .int-copy-row a { color: var(--accent-ink); text-decoration: underline; }
+.int-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 16px; }
+.int-actions form { display: contents; }
+.int-quiet { color: var(--ink-3); font-weight: 500; }
+.int-quiet:hover { color: var(--danger); }
+.primary-button.is-disabled { pointer-events: none; opacity: .55; }
+.int-page .primary-button:disabled { background: var(--surface-3); border-color: var(--line); color: var(--ink-4); box-shadow: none; opacity: 1; cursor: not-allowed; transform: none; filter: none; }
+.int-muted { margin: 0; color: var(--ink-3); font-size: 12.5px; line-height: 1.5; }
+.int-error { margin: 0; color: var(--danger); font-size: 13px; }
+.int-required { margin: 0 0 8px; padding: 10px 12px; border: 1px solid var(--warn-line); border-radius: 10px; background: var(--warn-bg); color: var(--warn); font-size: 13px; line-height: 1.5; }
+
+/* Rozwijane szczegóły */
+.int-more-row { display: flex; flex-wrap: wrap; gap: 4px 18px; }
+.int-more-row:has(> .int-more[open]) { display: grid; }
+.int-more > summary { display: inline-flex; align-items: center; gap: 4px; padding: 4px 0; color: var(--accent-ink); font-size: 13px; font-weight: 600; cursor: pointer; list-style: none; }
+.int-more > summary::-webkit-details-marker { display: none; }
+.int-more > summary .app-icon { transition: transform .15s ease; }
+.int-more[open] > summary .app-icon { transform: rotate(180deg); }
+.int-more-body { display: grid; gap: 8px; margin-top: 6px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface-2); color: var(--ink-2); font-size: 13.5px; line-height: 1.55; }
+.int-more-body p { margin: 0; }
+.int-steps { list-style: decimal outside; margin: 0; padding-left: 22px; display: grid; gap: 6px; color: var(--ink); font-size: 13.5px; line-height: 1.5; }
+.int-steps li::marker { color: var(--ink-3); font-weight: 600; }
+.int-list { list-style: disc outside; margin: 0; padding-left: 18px; display: grid; gap: 6px; }
+.int-sub > summary { cursor: pointer; color: var(--ink-3); font-size: 12.5px; font-weight: 600; }
+.int-sub[open] > summary { margin-bottom: 6px; }
+.int-sub code { font-size: 12px; color: var(--ink-3); overflow-wrap: anywhere; }
+
+/* Gmail: 3 kroki */
+.int-flow { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.int-flow-step { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface-2); min-width: 0; }
+.int-flow-step p { margin: 0; color: var(--ink-2); font-size: 13px; line-height: 1.5; }
+.int-flow-step.is-current { border-color: var(--accent-line); background: var(--surface); box-shadow: 0 0 0 3px var(--accent-soft); }
+.int-flow-step.is-locked { background: var(--surface); }
+.int-flow-step.is-locked p { color: var(--ink-3); }
+.int-flow-title { display: flex; align-items: center; gap: 10px; }
+.int-flow-title h4 { margin: 0; font-size: 15px; line-height: 1.3; }
+.int-flow-num { flex: none; display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--surface-3); color: var(--ink-3); font-size: 13px; font-weight: 700; }
+.int-flow-step.is-current .int-flow-num { background: var(--accent); color: var(--on-accent); }
+.int-flow-step.is-done .int-flow-num { background: var(--ok-bg); color: var(--ok); }
+.int-flow-step .primary-button, .int-flow-step button.primary-button { align-self: stretch; justify-content: center; text-align: center; }
+/* Schemat kroków w wąskiej karcie (Facebook, WhatsApp, Instagram): kafelki jeden pod drugim, połączone linią. */
+.int-flow.is-four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.int-flow-step .int-out { display: inline-flex; align-items: center; gap: 6px; }
+.int-flow-step .secondary-button.int-out { align-self: stretch; justify-content: center; }
+.int-flow-step .int-hint { padding: 10px 12px; border: 1px solid var(--warn-line); border-radius: 12px; background: var(--warn-bg); color: var(--ink); }
+/* W węższym oknie trzy kolumny są za wąskie: przyciski wychodziły poza ramkę. */
+@media (max-width: 960px) { .int-flow, .int-flow.is-four { grid-template-columns: minmax(0, 1fr); } }
+.int-flow.is-list { grid-template-columns: 1fr; gap: 10px; margin: 4px 0 10px; }
+.int-flow.is-list .int-flow-step { position: relative; gap: 6px; padding: 12px 14px; }
+.int-flow.is-list .int-flow-step:not(:last-child)::after { content: ""; position: absolute; left: 26px; top: 100%; width: 2px; height: 10px; background: var(--accent-line); }
+.int-flow.is-list .int-flow-num { background: var(--accent-soft); color: var(--accent-ink); border: 1px solid var(--accent-line); }
+.int-flow.is-list .int-flow-title h4 { font-size: 14px; font-weight: 600; }
+.int-flow.is-list .int-flow-step p, .int-flow.is-list .int-flow-step > a, .int-flow.is-list .int-flow-step > button { margin-left: 36px; }
+.int-flow.is-list .int-flow-step > .secondary-button { min-height: 34px; padding: 0 12px; font-size: 12.5px; }
+.instagram-status .int-flow.is-list .int-flow-step { background: var(--surface); }
+.int-copy-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 8px; width: 100%; margin: 0; color: var(--ink-3); font-size: 12.5px; }
+.int-copy-row span { min-width: 0; overflow-wrap: anywhere; }
+.int-copy-row strong { display: inline-block; color: var(--ink-2); font-weight: 600; }
+.int-copy { display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px !important; min-height: 0 !important; font-size: 12.5px !important; }
+
+/* Gmail na stałe: hasło aplikacji i zachęta na koncie połączonym na 7 dni */
+.int-password { display: grid; gap: 12px; }
+.int-secret { font-variant-numeric: tabular-nums; letter-spacing: .04em; }
+.int-upgrade { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px 20px; padding: 14px 16px; border: 1px solid var(--accent-line); border-radius: 12px; background: var(--accent-soft); }
+.int-skip { margin: 0; color: var(--ink-2); font-size: 14px; line-height: 1.5; }
+.int-skip a { color: var(--accent-ink); font-weight: 600; text-decoration: underline; }
+.int-skip .text-button { display: inline; padding: 0; font-size: inherit; text-align: left; }
+.int-upgrade > div { flex: 1 1 300px; min-width: 0; }
+.int-upgrade strong { font-size: 14.5px; }
+.int-upgrade p { margin: 2px 0 0; color: var(--ink-2); font-size: 13px; line-height: 1.5; }
+
+/* Facebook po połączeniu: wybór strony, a pod nim stan Instagrama */
+.int-page .instagram-status { margin: 0; max-width: 76ch; background: var(--surface-2); }
+.integration-page-selection { display: grid; gap: 8px; }
+.integration-page-selection > label { color: var(--ink-2); font-size: 13px; font-weight: 600; }
+.integration-page-selection select { width: 100%; }
+.integration-page-selection small { display: block; color: var(--ink-3); font-size: 12.5px; font-weight: 400; line-height: 1.5; }
+.integration-page-selection small[role="alert"] { color: var(--danger); }
+.integration-page-selection small[role="status"] { color: var(--accent-ink); }
+.integration-page-missing { display: grid; gap: 8px; justify-items: start; padding-top: 10px; border-top: 1px solid var(--line); }
+
+/* Pola formularzy */
+.int-form { display: grid; gap: 12px; }
+.int-form-grid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+.int-field { display: grid; gap: 5px; width: 100%; font-size: 13px; font-weight: 600; color: var(--ink-2); }
+.int-field input, .int-field select { width: 100%; font-weight: 400; }
+
+/* Asystent AI */
+.int-advanced { border-top: 1px solid var(--line); padding-top: 12px; }
+.int-advanced > summary { display: flex; align-items: center; gap: 4px 10px; flex-wrap: wrap; cursor: pointer; list-style: none; font-weight: 600; font-size: 14px; color: var(--ink); }
+.int-advanced > summary::-webkit-details-marker { display: none; }
+.int-advanced > summary small { color: var(--ink-3); font-weight: 400; font-size: 12.5px; }
+.int-advanced > summary .app-icon { margin-left: auto; transition: transform .15s ease; }
+.int-advanced[open] > summary .app-icon { transform: rotate(180deg); }
+.int-advanced-body { display: grid; gap: 16px; margin-top: 14px; }
+.int-advanced-title { margin: 0; font-size: 14px; }
+
+/* Zgłoszenia Gmail w panelu administratora */
+.gmail-requests-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.gmail-requests-head h2 { display: flex; align-items: center; gap: 8px; margin: 0; }
+.gmail-requests-count { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; background: var(--warn-bg); color: var(--warn); font-size: 12px; }
+.gmail-requests-hint, .gmail-requests-empty { color: var(--ink-3); font-size: 13px; margin: 6px 0 10px; }
+.gmail-requests-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.gmail-requests-list li { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 10px 12px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface-2); }
+.gmail-requests-list li > div:first-child { display: grid; gap: 2px; min-width: 0; }
+.gmail-requests-list small { color: var(--ink-3); }
+.gmail-requests-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.gmail-requests-done { margin-top: 10px; }
+.gmail-requests-done > summary { cursor: pointer; color: var(--ink-3); font-size: 13px; margin-bottom: 8px; }
+
+@media (max-width: 560px) {
+  .int-actions > .primary-button, .int-actions > .secondary-button, .int-actions > a { flex: 1 1 auto; justify-content: center; text-align: center; }
+}

@@ -1,0 +1,55 @@
+/* Plakat i karteczki z kodem QR. Wymiary w milimetrach, bo celem jest wydruk na A4. */
+.poster-page { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 40px; max-width: 1240px; min-height: 100dvh; margin: 0 auto; padding: 32px 24px 60px; align-items: start; }
+.poster-tools { position: sticky; top: 32px; display: grid; gap: 16px; }
+.poster-tools h1 { margin: 6px 0 0; font-size: 27px; font-weight: 700; line-height: 1.2; letter-spacing: -.025em; }
+.poster-tools p { margin: 0; color: var(--ink-2); font-size: 14.5px; line-height: 1.6; }
+.poster-tools .ui-hint { font-size: 13px; }
+.poster-tools .ui-segmented { justify-self: start; }
+.poster-check { display: flex; align-items: center; gap: 10px; font-size: 14px; cursor: pointer; }
+.poster-check input { width: 18px; height: 18px; min-height: 0; margin: 0; accent-color: var(--accent); }
+.poster-stage { min-width: 0; }
+.poster-fit { width: 210mm; zoom: var(--fit, 1); }
+.poster { position: relative; display: grid; grid-template-rows: 128mm 1fr auto; width: 210mm; height: 297mm; overflow: hidden; border-radius: 3mm; color: #14182b; background: #fff; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+.poster-sky { position: relative; display: flex; flex-direction: column; justify-content: flex-end; padding: 0 16mm 24mm; overflow: hidden; color: #fff; background: radial-gradient(130% 34mm at 40% 100%, #0d1122 0 60%, transparent 60.4%), linear-gradient(var(--sky-top), var(--sky-mid) 58%, var(--sky-low)); }
+.poster-sky h2 { position: relative; max-width: 168mm; margin: 0; font-size: 17mm; font-weight: 800; line-height: 1.04; letter-spacing: -.03em; text-wrap: balance; }
+.poster-sky p { position: relative; margin: 5mm 0 0; color: #dfe4fb; font-size: 5.6mm; font-weight: 500; line-height: 1.35; }
+.poster-moon { position: absolute; top: 14mm; right: 17mm; width: 19mm; height: 19mm; border-radius: 50%; background: radial-gradient(circle at 34% 36%, #d9d6cb 0 9%, transparent 10%), radial-gradient(circle at 62% 60%, #dedbd0 0 13%, transparent 14%), radial-gradient(circle at 66% 28%, #e0ddd3 0 6%, transparent 7%), #f4f1e4; box-shadow: 0 0 14mm 4mm rgb(205 214 255 / 28%); }
+.poster-stars { position: absolute; inset: 0; background-image: radial-gradient(.4mm .4mm at 7% 16%, #fff 60%, transparent), radial-gradient(.3mm .3mm at 14% 38%, #fff 60%, transparent), radial-gradient(.5mm .5mm at 25% 11%, #fff 60%, transparent), radial-gradient(.3mm .3mm at 34% 27%, #fff 60%, transparent), radial-gradient(.4mm .4mm at 45% 9%, #fff 60%, transparent), radial-gradient(.3mm .3mm at 53% 24%, #fff 60%, transparent), radial-gradient(.5mm .5mm at 63% 13%, #fff 60%, transparent), radial-gradient(.3mm .3mm at 72% 33%, #fff 60%, transparent), radial-gradient(.4mm .4mm at 92% 41%, #fff 60%, transparent), radial-gradient(.3mm .3mm at 96% 12%, #fff 60%, transparent); }
+.poster.is-light .poster-sky { color: #14182b; background: none; border-bottom: .4mm solid #d6d9e6; }
+.poster.is-light .poster-sky p { color: #4b5270; }
+.poster.is-light .poster-moon { background: none; border: .5mm solid #14182b; box-shadow: none; }
+.poster-main { display: grid; grid-template-columns: 86mm minmax(0, 1fr); gap: 12mm; align-items: center; padding: 8mm 16mm 4mm 12mm; }
+.poster-qr { display: block; width: 86mm; height: 86mm; }
+.poster-main ol { display: grid; gap: 7mm; margin: 0; padding: 0; list-style: none; counter-reset: krok; }
+.poster-main li { position: relative; padding-left: 14mm; color: #4b5270; font-size: 4.7mm; line-height: 1.4; counter-increment: krok; }
+.poster-main li::before { content: counter(krok); position: absolute; top: .4mm; left: 0; display: grid; place-items: center; width: 9mm; height: 9mm; border-radius: 50%; color: #1c3566; background: #e6eefc; font-size: 4.8mm; font-weight: 800; }
+.poster-main strong { display: block; color: #14182b; font-size: 5.8mm; font-weight: 700; letter-spacing: -.015em; }
+.poster footer { display: grid; gap: 1.2mm; margin: 0 16mm; padding: 7mm 0 12mm; border-top: .4mm solid #d6d9e6; color: #4b5270; background: none; font-size: 4.6mm; line-height: 1.4; text-align: left; }
+.poster footer:has(img) { grid-template-columns: 24mm minmax(0, 1fr); column-gap: 7mm; align-items: center; }
+.poster footer img { grid-row: 1 / span 3; width: 24mm; height: 24mm; border-radius: 4mm; object-fit: contain; }
+.poster footer strong { color: #14182b; font-size: 8mm; font-weight: 800; letter-spacing: -.025em; line-height: 1.2; }
+
+.poster-cards { grid-template: repeat(5, 55mm) / repeat(2, 85mm); align-content: center; justify-content: center; border-radius: 3mm; }
+.poster-card { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 27mm; gap: 2mm; align-items: center; padding: 6mm 4mm 4mm 6mm; overflow: hidden; outline: .15mm dashed #c4c8d8; }
+.poster-card > i { position: absolute; top: 0; right: 0; left: 0; height: 2.4mm; }
+.poster-card > div { display: grid; gap: 1.2mm; min-width: 0; }
+.poster-card strong { font-size: 4.6mm; font-weight: 800; letter-spacing: -.02em; line-height: 1.2; }
+.poster-card p { margin: 1mm 0; color: #4b5270; font-size: 3.1mm; line-height: 1.4; }
+.poster-when { display: grid; gap: 5.4mm; }
+.poster-when span { display: block; border-bottom: .2mm solid #8d94ad; }
+.poster-card small { color: #4b5270; font-size: 2.7mm; line-height: 1.35; }
+.poster-link { overflow-wrap: anywhere; }
+.poster-card svg { width: 27mm; height: 27mm; }
+
+@media (max-width: 860px) {
+  .poster-page { grid-template-columns: minmax(0, 1fr); gap: 24px; padding: 20px 16px 40px; }
+  .poster-tools { position: static; }
+}
+@media print {
+  @page { size: A4 portrait; margin: 0; }
+  html, body { background: #fff !important; }
+  .poster-page { display: block; max-width: none; padding: 0; }
+  .poster-tools { display: none; }
+  .poster-fit { zoom: 1; }
+  .poster { border-radius: 0; }
+}

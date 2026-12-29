@@ -1,0 +1,25 @@
+begin;
+set local search_path=public,extensions,pg_temp;
+select plan(15);
+select ok(to_regclass('public.organization_automation_settings') is not null,'organization automation schedules exist');
+select ok(to_regclass('public.automation_runs') is not null,'central automation run history exists');
+select ok((select relrowsecurity and relforcerowsecurity from pg_class where oid='public.organization_automation_settings'::regclass),'automation schedules force RLS');
+select ok((select relrowsecurity and relforcerowsecurity from pg_class where oid='public.automation_runs'::regclass),'automation history forces RLS');
+select ok(not has_table_privilege('authenticated','public.organization_automation_settings','INSERT') and not has_table_privilege('authenticated','public.automation_runs','INSERT'),'clients cannot write schedule or worker history directly');
+select ok(has_function_privilege('authenticated','public.save_automation_settings(uuid,uuid,text,boolean,text,integer,text,smallint[],time,time,boolean,time,time,boolean,boolean,boolean)','EXECUTE'),'authenticated users can use guarded schedule RPC');
+select ok(not has_function_privilege('anon','public.save_automation_settings(uuid,uuid,text,boolean,text,integer,text,smallint[],time,time,boolean,time,time,boolean,boolean,boolean)','EXECUTE'),'anonymous users cannot configure automation');
+select ok(has_function_privilege('service_role','public.claim_due_automations(integer)','EXECUTE') and not has_function_privilege('authenticated','public.claim_due_automations(integer)','EXECUTE'),'only central service worker can claim due schedules');
+select ok(has_function_privilege('service_role','public.finish_automation_run(uuid,text,integer,integer,text,jsonb)','EXECUTE') and not has_function_privilege('authenticated','public.finish_automation_run(uuid,text,integer,integer,text,jsonb)','EXECUTE'),'only central service worker can finish automation runs');
+select ok(exists(select 1 from pg_constraint where conrelid='public.organization_automation_settings'::regclass and contype='c' and pg_get_constraintdef(oid) like '%mode%prepare%' and pg_get_constraintdef(oid) like '%ai_provider_consent%' and pg_get_constraintdef(oid) like '%ai_cost_consent%'),'AI prepare mode requires provider and cost consent');
+select ok(exists(select 1 from pg_constraint where conrelid='public.organization_automation_settings'::regclass and contype='c' and pg_get_constraintdef(oid) like '%NOT publish_consent%' and pg_get_constraintdef(oid) like '%NOT send_consent%'),'publication and send consent are independent and false for supported handlers');
+select ok(position('organization_id' in pg_get_functiondef('public.claim_due_automations(integer)'::regprocedure))>0 and position('skip locked' in lower(pg_get_functiondef('public.claim_due_automations(integer)'::regprocedure)))>0,'due jobs are claimed atomically with tenant identity');
+select ok(position('l.organization_id=r.organization_id' in pg_get_functiondef('public.claim_due_automations(integer)'::regprocedure))>0 and position('automation_runs.organization_id' in pg_get_functiondef('public.claim_due_automations(integer)'::regprocedure))>0 and position('on conflict on constraint automation_runs_organization_id_automation_key_scheduled_fo_key' in pg_get_functiondef('public.claim_due_automations(integer)'::regprocedure))>0,'claim query qualifies output, tenant join and dedupe columns');
+insert into public.organizations(id,name) values('00000000-0000-4000-8000-000000005353','pgTAP automation claim fixture');
+insert into public.organization_automation_settings(organization_id,automation_key,enabled,mode,interval_minutes,timezone,weekdays,active_start,active_end,quiet_hours_enabled,automation_consent,next_run_at)
+values('00000000-0000-4000-8000-000000005353','gmail_monitor',true,'monitor',120,'Europe/Warsaw',array[1,2,3,4,5,6,7]::smallint[],'00:00','23:59:59',false,true,now()-interval '1 minute');
+select set_config('request.jwt.claim.role','service_role',true);
+set local role service_role;
+select is((select count(*) from public.claim_due_automations(1)),1::bigint,'service claim returns and reserves one due tenant schedule');
+select is((select count(*) from public.automation_runs where organization_id='00000000-0000-4000-8000-000000005353' and status='running'),1::bigint,'claimed schedule creates one durable running history record');
+select * from finish();
+rollback;
