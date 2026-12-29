@@ -43,7 +43,7 @@ export const metadata: Metadata = {
   applicationName: BRAND,
   alternates: { canonical: "./" },
   manifest: "/manifest.webmanifest",
-  icons: { icon: [{ url: "/favicon.ico", sizes: "48x48" }, { url: "/icon.svg", type: "image/svg+xml", sizes: "any" }], apple: "/apple-touch-icon.png" },
+  icons: { icon: [{ url: "/favicon.ico?v=2", sizes: "48x48" }, { url: "/icon.svg?v=2", type: "image/svg+xml", sizes: "any" }], apple: "/apple-touch-icon.png?v=2" },
   appleWebApp: { capable: true, title: BRAND, statusBarStyle: "default" },
   formatDetection: { telephone: false },
   openGraph: { type: "website", locale: "pl_PL", url: "/", siteName: BRAND, title: TITLE, description: DESCRIPTION, images: COVER },

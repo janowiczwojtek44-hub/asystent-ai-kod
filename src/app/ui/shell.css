@@ -150,8 +150,8 @@ body:has(.shell) { scrollbar-color: color-mix(in srgb, var(--ink) 24%, transpare
 
 /* ---------- Kolorowe ikony dolnego paska ---------- */
 .tab-disc { display: grid; place-items: center; flex: none; border-radius: 50%; color: #fff; background: linear-gradient(170deg, var(--hue-1), var(--hue-2)); box-shadow: inset 0 1px 0 rgb(255 255 255 / 32%), inset 0 0 0 1px rgb(255 255 255 / 8%); }
-html[data-theme] .tab-disc .brand-mark { width: 100%; height: 100%; border-radius: 50%; background: none; }
-.tab-disc .brand-mark svg { width: 56%; height: 56%; }
+html[data-theme] .tab-disc .brand-mark { width: 100%; height: 100%; border-radius: 50%; }
+.tab-disc .brand-mark svg { width: 68%; height: 68%; }
 .hue-night { --hue-1: #4a6ad6; --hue-2: #17205c; }
 .hue-blue { --hue-1: #7cc6fb; --hue-2: #2a7ddb; }
 .hue-paper { --hue-1: #ffffff; --hue-2: #dcd7e0; }

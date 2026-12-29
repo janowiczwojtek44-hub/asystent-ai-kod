@@ -122,9 +122,9 @@ select is(pg_temp.book(pg_temp.at_hour(6,18),'Osoba 5','+48600000105',null,'{"se
 select is((select count(*)::integer from generate_series(1,12) n where pg_temp.book(pg_temp.at_hour(7+n,9),'Bot '||n,'+486000003'||lpad(n::text,2,'0'),null,'{"request_hash":"abc"}')->>'ok'='true'),10,'one network address can make ten bookings a day');
 
 -- ------------------------------------------------------------ zmiana terminu
-select is(public.move_visit_online((select id from public.visits where contact_name='Ktoś Inny'),pg_temp.at_hour(2,10.25),pg_temp.at_hour(2,11.25),array['00000000-0000-4000-8000-000000000001']::uuid[])->>'code','slot_taken','a visit cannot be moved onto a busy time');
-select is(public.move_visit_online((select id from public.visits where contact_name='Ktoś Inny'),pg_temp.at_hour(3,9.5),pg_temp.at_hour(3,10.5),array['00000000-0000-4000-8000-000000000001']::uuid[])->>'ok','true','a visit can move over its own old time');
-select is((select attention from public.visits where contact_name='Ktoś Inny'),'moved','the owner sees the change');
+select is(public.move_visit_online((select id from public.visits where organization_id=pg_temp.org('owner_a') and contact_name='Ktoś Inny'),pg_temp.at_hour(2,10.25),pg_temp.at_hour(2,11.25),array['00000000-0000-4000-8000-000000000001']::uuid[])->>'code','slot_taken','a visit cannot be moved onto a busy time');
+select is(public.move_visit_online((select id from public.visits where organization_id=pg_temp.org('owner_a') and contact_name='Ktoś Inny'),pg_temp.at_hour(3,9.5),pg_temp.at_hour(3,10.5),array['00000000-0000-4000-8000-000000000001']::uuid[])->>'ok','true','a visit can move over its own old time');
+select is((select attention from public.visits where organization_id=pg_temp.org('owner_a') and contact_name='Ktoś Inny'),'moved','the owner sees the change');
 
 -- ------------------------------------------------------------ przypomnienia
 reset role; -- przygotowanie danych jako administrator bazy; żądanie nadal „serwerowe” (auth.role() = service_role)

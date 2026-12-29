@@ -30,9 +30,9 @@ export const shop=trade=>html(h(Shop,{trade}));export const skyline=html(h(Skyli
 const { default: { shop, skyline, MARK } } = await import(pathToFileURL(join(work, "ulica.cjs")).href);
 
 /* ---------- Ikony ---------- */
-const icon = ({ radius = 0, part = 0.72 }) => {
-  const size = 512 * part, start = (512 - size) / 2, letter = `translate(${start} ${start - 512 * 0.012}) scale(${size / 24})`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="n" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#3150ad"/><stop offset="1" stop-color="#15205a"/></linearGradient></defs><rect width="512" height="512" rx="${radius}" fill="url(#n)"/><g transform="${letter}"><path d="${MARK.letter}" fill="#fff"/><path d="${MARK.window}" fill="${MARK.lamp}"/></g></svg>\n`;
+const icon = ({ radius = 0, part = 0.78 }) => {
+  const size = 512 * part, start = (512 - size) / 2;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="${radius}" fill="${MARK.blue}"/><g transform="translate(${+start.toFixed(2)} ${+start.toFixed(2)}) scale(${+(size / MARK.size).toFixed(4)})"><path d="${MARK.front}" fill="#fff" fill-rule="evenodd"/><path d="${MARK.stripes}" fill="${MARK.mist}"/></g></svg>\n`;
 };
 const png = (svg, size) => sharp(Buffer.from(svg), { density: 300 }).resize(size, size).png({ compressionLevel: 9 }).toBuffer();
 /** Plik .ico to krótki spis i zwykłe obrazki PNG jeden za drugim. */
@@ -48,14 +48,14 @@ const ico = images => {
   return Buffer.concat([head, ...images.map(image => image.data)]);
 };
 await mkdir(join(out, "og"), { recursive: true });
-const rounded = icon({ radius: 112 }), tab = icon({ radius: 96, part: 0.84 });
+const rounded = icon({ radius: 112 }), tab = icon({ radius: 96, part: 0.9 });
 await Promise.all([
   writeFile(join(out, "icon.svg"), tab),
   writeFile(join(out, "favicon.ico"), ico(await Promise.all([16, 32, 48].map(async size => ({ size, data: await png(tab, size) }))))),
-  writeFile(join(out, "apple-touch-icon.png"), await png(icon({ part: 0.68 }), 180)),
+  writeFile(join(out, "apple-touch-icon.png"), await png(icon({ part: 0.76 }), 180)),
   writeFile(join(out, "icon-192.png"), await png(rounded, 192)),
   writeFile(join(out, "icon-512.png"), await png(rounded, 512)),
-  writeFile(join(out, "icon-maskable-512.png"), await png(icon({ part: 0.54 }), 512)),
+  writeFile(join(out, "icon-maskable-512.png"), await png(icon({ part: 0.6 }), 512)),
   writeFile(join(out, "manifest.webmanifest"), `${JSON.stringify({
     id: "/", name: BRAND_FULL, short_name: BRAND, description: "Skrzynka, kalendarz wizyt i klienci Twojej firmy w telefonie.", lang: "pl", start_url: "/", scope: "/", display: "standalone", background_color: NIGHT, theme_color: NIGHT,
     icons: [{ src: "/icon-192.png", sizes: "192x192", type: "image/png" }, { src: "/icon-512.png", sizes: "512x512", type: "image/png" }, { src: "/icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" }],

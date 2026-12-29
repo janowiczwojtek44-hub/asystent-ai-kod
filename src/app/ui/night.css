@@ -217,10 +217,10 @@ html[data-theme="light"] {
 .brand-mark,
 html[data-theme="dark"] .brand-mark {
   color: #fff;
-  background: linear-gradient(to bottom, #3150ad, #15205a);
+  background: #3a6491;
   border-radius: 8px;
 }
-.brand-mark svg { display: block; width: 68%; height: 68%; }
+.brand-mark svg { display: block; width: 84%; height: 84%; }
 
 /* ---------- Karty: płaskie, cienka linia ---------- */
 .bento-tile.is-hero { box-shadow: none; }
