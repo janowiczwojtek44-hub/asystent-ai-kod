@@ -57,6 +57,8 @@
 .media-upload input { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
 .media-upload:focus-within { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .media-upload.disabled { opacity: .55; pointer-events: none; }
+.media-ai { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin: 14px 14px 0; padding: 10px 12px 10px 16px; border-radius: 16px; background: var(--surface-2); }
+.media-ai > span { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; font-weight: 550; }
 .media-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(196px, 1fr)); gap: 10px; padding: 14px; }
 .media-tiles.is-picker { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); padding: 0; }
 .media-tiles.is-small { display: flex; flex-wrap: wrap; padding: 0; }

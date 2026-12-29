@@ -91,6 +91,7 @@ test("rozliczenie po odwołaniu: zaliczkę oddajemy, zadatek można zatrzymać, 
   const refund = kind => visit({ status: "cancelled", cancelledBy: "client" }, { ...asked, kind, paidAt: stamp });
   assert.equal(depositState(after(refund("zaliczka"), step("returned", refund("zaliczka")).change), now), "returned");
   assert.match(step("kept", refund("zaliczka")).error, /tylko zadatek/);
+  assert.equal(depositState(after(refund("zadatek_1x"), step("kept", refund("zadatek_1x")).change), now), "kept");
   const kept = after(refund("zadatek"), step("kept", refund("zadatek")).change);
   assert.equal(depositState(kept, now), "kept");
   assert.equal(depositState(after(kept, step("unsettled", kept).change), now), "refund");

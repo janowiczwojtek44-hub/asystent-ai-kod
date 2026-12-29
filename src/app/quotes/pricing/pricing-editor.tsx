@@ -13,6 +13,7 @@ import { MoreMenu, PaneHead, RowIcon } from "@/app/ui/workspace";
 import { NEEDS_OWNER } from "@/app/quotes/labels";
 import QuotesWorkspace, { ParamInputs, type QuoteListItem } from "@/app/quotes/quotes-workspace";
 import { api, errorText } from "@/app/calendar/api";
+import { addRate, PERSON_UNITS, pricedKeys, removeRate, withMode, withUnit } from "@/lib/quotes/person-prices.mjs";
 import { useConfirm } from "@/app/use-confirm";
 import type { ServiceAcceptance } from "@/lib/quotes/acceptance.mjs";
 import type { QuoteSettings } from "@/lib/quotes/server";
@@ -20,12 +21,12 @@ import PriceAnswers, { turnLabel } from "@/app/quotes/pricing/price-answers";
 
 type Param = { key: string; label: string; type: "number" | "text" | "choice" | "boolean"; required: boolean; min?: number; max?: number; options?: string[] };
 type Modifier = { type: "multiplier" | "surcharge" | "per_unit_over" | "discount"; label: string; percentBp?: number; amountGr?: number; param?: string; threshold?: number; when?: { param: string; equals?: string | number | boolean; gte?: number } | null };
-type Draft = { id: string | null; name: string; description: string; unit: string; pricingMode: "fixed" | "range"; basePriceGr: number | null; rangeMinGr: number | null; rangeMaxGr: number | null; vatBp: number; quantityParam: string | null; parameters: Param[]; modifiers: Modifier[]; active: boolean };
+type Draft = { id: string | null; name: string; description: string; unit: string; pricingMode: "fixed" | "range"; basePriceGr: number | null; rangeMinGr: number | null; rangeMaxGr: number | null; vatBp: number; quantityParam: string | null; timesParam: string | null; rates: Array<{ param: string; amountGr: number | null }>; parameters: Param[]; modifiers: Modifier[]; active: boolean };
 
-const UNITS: Array<[string, string]> = [["szt", "sztuka"], ["m2", "m²"], ["mb", "metr bieżący"], ["godz", "godzina"], ["km", "kilometr"], ["kg", "kilogram"], ["dzien", "dzień"], ["projekt", "cały projekt"], ["usluga", "usługa"]];
-const PER_UNIT: Record<string, string> = { szt: "za sztukę", m2: "za m²", mb: "za metr bieżący", godz: "za godzinę", km: "za kilometr", kg: "za kilogram", dzien: "za dzień" };
+const UNITS: Array<[string, string]> = [["szt", "sztuka"], ["m2", "m²"], ["mb", "metr bieżący"], ["godz", "godzina"], ["km", "kilometr"], ["kg", "kilogram"], ["dzien", "dzień"], ["osoba", "osoba"], ["doba", "doba"], ["osobodoba", "osoba za dobę"], ["projekt", "cały projekt"], ["usluga", "usługa"]];
+const PER_UNIT: Record<string, string> = { szt: "za sztukę", m2: "za m²", mb: "za metr bieżący", godz: "za godzinę", km: "za kilometr", kg: "za kilogram", dzien: "za dzień", osoba: "za osobę", doba: "za dobę", osobodoba: "za osobę za dobę" };
 const MODIFIER_LABELS: Record<Modifier["type"], string> = { surcharge: "Dopłata stała", multiplier: "Dopłata procentowa", per_unit_over: "Dopłata za jednostkę ponad próg", discount: "Rabat procentowy" };
-const EMPTY: Draft = { id: null, name: "", description: "", unit: "m2", pricingMode: "fixed", basePriceGr: null, rangeMinGr: null, rangeMaxGr: null, vatBp: 2300, quantityParam: "ilosc", parameters: [{ key: "ilosc", label: "Ilość", type: "number", required: true, min: 1 }], modifiers: [], active: true };
+const EMPTY: Draft = { id: null, name: "", description: "", unit: "m2", pricingMode: "fixed", basePriceGr: null, rangeMinGr: null, rangeMaxGr: null, vatBp: 2300, quantityParam: "ilosc", timesParam: null, rates: [], parameters: [{ key: "ilosc", label: "Ilość", type: "number", required: true, min: 1 }], modifiers: [], active: true };
 
 const slug = (text: string) => text.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/ł/g, "l").replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "").replace(/^(\d)/, "p_$1").slice(0, 40) || "parametr";
 
@@ -33,16 +34,20 @@ type Saved = { service: Record<string, unknown> };
 function fromRow(row: Record<string, unknown>): Draft {
   return { id: String(row.id), name: String(row.name || ""), description: String(row.description || ""), unit: String(row.unit), pricingMode: row.pricing_mode === "range" ? "range" : "fixed",
     basePriceGr: Number(row.base_price_gr ?? 0), rangeMinGr: row.range_min_gr == null ? null : Number(row.range_min_gr), rangeMaxGr: row.range_max_gr == null ? null : Number(row.range_max_gr),
-    vatBp: Number(row.vat_bp ?? 2300), quantityParam: row.quantity_param ? String(row.quantity_param) : null, parameters: (row.parameters as Param[]) || [], modifiers: (row.modifiers as Modifier[]) || [], active: row.active !== false };
+    vatBp: Number(row.vat_bp ?? 2300), quantityParam: row.quantity_param ? String(row.quantity_param) : null, timesParam: row.times_param ? String(row.times_param) : null, rates: (row.rates as Draft["rates"]) || [], parameters: (row.parameters as Param[]) || [], modifiers: (row.modifiers as Modifier[]) || [], active: row.active !== false };
 }
 function toPayload(draft: Draft) {
   return { name: draft.name, description: draft.description, unit: draft.unit, pricingMode: draft.pricingMode, basePriceGr: draft.basePriceGr ?? 0, rangeMinGr: draft.rangeMinGr, rangeMaxGr: draft.rangeMaxGr,
-    vatBp: draft.vatBp, quantityParam: draft.quantityParam, parameters: draft.parameters, modifiers: draft.modifiers.map(modifier => ({ ...modifier, when: modifier.when?.param ? modifier.when : null })), active: draft.active };
+    vatBp: draft.vatBp, quantityParam: draft.quantityParam, timesParam: draft.timesParam, rates: draft.pricingMode === "fixed" ? draft.rates : [], parameters: draft.parameters, modifiers: draft.modifiers.map(modifier => ({ ...modifier, when: modifier.when?.param ? modifier.when : null })), active: draft.active };
 }
 function tryNormalize(draft: Draft): { service: QuoteService | null; error: string | null } {
   // Puste pole ceny to nie „0 zł”: bez tego asystent wysłałby darmową ofertę.
   if (draft.name.trim() && draft.pricingMode === "fixed" && draft.basePriceGr == null) return { service: null, error: "Podaj cenę usługi." };
   if (draft.name.trim() && draft.pricingMode === "range" && (draft.rangeMinGr == null || draft.rangeMaxGr == null)) return { service: null, error: "Podaj cenę od i do." };
+  if (draft.name.trim() && draft.rates.some(rate => !draft.parameters.find(param => param.key === rate.param)?.label.trim())) return { service: null, error: "Wpisz, dla kogo jest każda cena." };
+  // Dopłata zależna od pytania, którego już nie ma, nigdy by się nie doliczyła, a nikt by o tym nie wiedział.
+  const lost = draft.modifiers.find(item => item.when?.param && !draft.parameters.some(param => param.key === item.when!.param));
+  if (draft.name.trim() && lost) return { service: null, error: `Wybierz jeszcze raz, kiedy doliczać: ${lost.label || "dopłata"}.` };
   try { return { service: normalizeService({ ...toPayload(draft), id: draft.id || "draft" }), error: null }; }
   catch (error) { return { service: null, error: errorText(error, "Sprawdź definicję usługi.") }; }
 }
@@ -111,7 +116,10 @@ export default function PricingEditor({ initialRows, initialSettings, canManage,
     return { ...current, parameters };
   });
   const updateModifier = (index: number, patch: Partial<Modifier>) => set("modifiers", draft.modifiers.map((modifier, i) => i === index ? { ...modifier, ...patch } : modifier));
-  const numberParams = draft.parameters.filter(param => param.type === "number");
+  const numberParams = draft.parameters.filter(param => param.type === "number"), persons = PERSON_UNITS.includes(draft.unit), priced = pricedKeys(draft), byGroup = persons && draft.pricingMode === "fixed";
+  /** Każda grupa gości z własną ceną: najpierw podstawowa, potem np. dzieci. */
+  const groups = byGroup ? [{ param: draft.quantityParam, amountGr: draft.basePriceGr }, ...draft.rates].map(group => ({ ...group, index: draft.parameters.findIndex(param => param.key === group.param) })).filter(group => group.index >= 0) : [];
+  const setPrice = (key: string | null, value: number | null) => setDraft(current => key === current.quantityParam ? { ...current, basePriceGr: value } : { ...current, rates: current.rates.map(rate => rate.param === key ? { ...rate, amountGr: value } : rate) });
 
   const total = preview?.ok ? describeTotal(preview) : "", fresh = !draft.id;
 
@@ -131,7 +139,7 @@ export default function PricingEditor({ initialRows, initialSettings, canManage,
         : <>
         <section className="ws-card menu" aria-label="Usługi w cenniku">
           {rows.map(row => {
-            const extras = ((row.modifiers as Modifier[]) || []).map(extraLabel).filter(Boolean), per = row.quantity_param ? PER_UNIT[String(row.unit)] || "" : "", turn = turnLabel(acceptance?.[String(row.id)], per);
+            const extras = [...((row.rates as Draft["rates"]) || []).map(rate => `${(row.parameters as Param[]).find(param => param.key === rate.param)?.label || ""} ${money(rate.amountGr || 0)}`), ...((row.modifiers as Modifier[]) || []).map(extraLabel)].filter(Boolean), per = row.quantity_param ? PER_UNIT[String(row.unit)] || "" : "", turn = turnLabel(acceptance?.[String(row.id)], per);
             return <button key={String(row.id)} type="button" className={`menu-item${row.active === false ? " is-off" : ""}`} aria-haspopup="dialog" onClick={() => void open(fromRow(row))}>
               <span className="menu-line"><strong>{String(row.name)}</strong><i aria-hidden="true" /><b>{priceLabel(row)}</b></span>
               <span className="menu-about"><span>{String(row.description || "")}{extras.length > 0 && <small>{extras.slice(0, 4).join(", ")}{extras.length > 4 && ` i jeszcze ${extras.length - 4}`}</small>}</span><span>{`netto ${per || "za całość"}`}</span></span>
@@ -155,25 +163,33 @@ export default function PricingEditor({ initialRows, initialSettings, canManage,
             </Section>
 
             <Section title="Cena">
-              <SelectCards label="Sposób wyceny" value={draft.pricingMode} onChange={value => set("pricingMode", value as Draft["pricingMode"])} options={[
+              <SelectCards label="Sposób wyceny" value={draft.pricingMode} onChange={value => setDraft(current => withMode(current, value as Draft["pricingMode"]))} options={[
                 { value: "fixed", title: "Cena stała", description: "Cena za jednostkę × ilość, plus dopłaty." },
                 { value: "range", title: "Widełki", description: "Gdy potrzebne są oględziny: „od … do …”." },
               ]} />
               <div className="two-col">
-                <Field label="Jednostka" htmlFor="svc-unit"><select id="svc-unit" value={draft.unit} onChange={event => set("unit", event.target.value)}>{UNITS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></Field>
+                <Field label="Jednostka" htmlFor="svc-unit"><select id="svc-unit" value={draft.unit} onChange={event => { const unit = event.target.value; setDraft(current => withUnit(current, unit)); setSample({}); }}>{UNITS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></Field>
                 <Field label="Stawka VAT" htmlFor="svc-vat"><select id="svc-vat" value={draft.vatBp} onChange={event => set("vatBp", Number(event.target.value))}>{[2300, 800, 500, 0].map(bp => <option key={bp} value={bp}>{bp / 100}%</option>)}</select></Field>
               </div>
-              {draft.pricingMode === "fixed" ? <MoneyInput label={draft.quantityParam ? "Cena netto za jednostkę" : "Cena netto za usługę"} valueGr={draft.basePriceGr} onChange={value => set("basePriceGr", value)} required />
+              {byGroup ? <>
+                {groups.map((group, order) => <div key={group.param} className="price-group">
+                  <TextField label={order ? "Inna cena dla" : "Dla kogo"} value={draft.parameters[group.index].label} placeholder="np. Dzieci do 3 lat" onChange={value => updateParam(group.index, { label: value })} />
+                  <MoneyInput hint="" label={`Cena netto ${PER_UNIT[draft.unit]}`} valueGr={group.amountGr} onChange={value => setPrice(group.param, value)} required />
+                  {order > 0 && <Button variant="link" aria-label={`Usuń cenę: ${draft.parameters[group.index].label || "bez nazwy"}`} onClick={() => setDraft(current => removeRate(current, group.param!))}>Usuń</Button>}
+                </div>)}
+                {draft.rates.length < 5 && draft.parameters.length < 12 && <Button onClick={() => setDraft(current => addRate(current))}>Dodaj cenę dla innej grupy</Button>}
+                <p className="ui-hint">{draft.unit === "osobodoba" ? "Liczymy: cena × liczba osób × liczba dób, osobno dla każdej grupy." : "Liczymy: cena × liczba osób, osobno dla każdej grupy."} O te liczby asystent zapyta klienta sam. Cena 0 zł oznacza, że grupa nic nie płaci.</p>
+              </> : draft.pricingMode === "fixed" ? <MoneyInput label={draft.quantityParam ? "Cena netto za jednostkę" : "Cena netto za usługę"} valueGr={draft.basePriceGr} onChange={value => set("basePriceGr", value)} required />
                 : <div className="two-col"><MoneyInput label="Od (netto)" valueGr={draft.rangeMinGr} onChange={value => set("rangeMinGr", value)} required /><MoneyInput label="Do (netto)" valueGr={draft.rangeMaxGr} onChange={value => set("rangeMaxGr", value)} required /></div>}
-              <Field label="Od czego zależy cena" hint="Cenę mnożymy przez odpowiedź klienta na to pytanie." htmlFor="svc-qty">
+              {!persons && <Field label="Od czego zależy cena" hint="Cenę mnożymy przez odpowiedź klienta na to pytanie." htmlFor="svc-qty">
                 <select id="svc-qty" value={draft.quantityParam || ""} onChange={event => set("quantityParam", event.target.value || null)}><option value="">Od niczego, to cena za całość</option>{numberParams.map(param => <option key={param.key} value={param.key}>{param.label || "Nowe pytanie"}</option>)}</select>
-              </Field>
+              </Field>}
             </Section>
 
             {draft.id && acceptance?.[draft.id] && <PriceAnswers key={draft.id} answers={acceptance[draft.id]} per={(draft.quantityParam && PER_UNIT[draft.unit]) || ""} ranged={draft.pricingMode === "range"} />}
 
             <Section title="Pytania do klienta" description="O to AI dopyta klienta, zanim system policzy kwotę.">
-              {draft.parameters.map((param, index) => <div key={index} className="param-row">
+              {draft.parameters.map((param, index) => persons && priced.has(param.key) ? null : <div key={index} className="param-row">
                 <TextField label="Co klient ma podać" value={param.label} placeholder="np. Powierzchnia" onChange={value => updateParam(index, { label: value, key: param.key === draft.quantityParam ? param.key : slug(value) })} />
                 <Field label="Typ odpowiedzi" htmlFor={`param-type-${index}`}><select id={`param-type-${index}`} value={param.type} onChange={event => updateParam(index, { type: event.target.value as Param["type"], options: event.target.value === "choice" ? (param.options?.length ? param.options : ["Opcja 1", "Opcja 2"]) : undefined })}>
                   <option value="number">Liczba</option><option value="boolean">Tak / nie</option><option value="choice">Wybór z listy</option><option value="text">Tekst</option></select></Field>

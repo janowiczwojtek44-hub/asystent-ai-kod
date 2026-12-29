@@ -7,7 +7,7 @@ export type UsageEvent = {
   organizationId: string;
   userId: string;
   operation: "generation" | "revision" | "reply_suggestion" | "inbox_classification";
-  feature?: "content_generation" | "social_post_revision" | "gmail_reply_suggestion" | "scheduled_social_suggestion" | "inbox_classification" | "unclassified";
+  feature?: "content_generation" | "social_post_revision" | "gmail_reply_suggestion" | "scheduled_social_suggestion" | "inbox_classification" | "photo_description" | "unclassified";
   model: string;
   inputTokens?: number;
   outputTokens?: number;

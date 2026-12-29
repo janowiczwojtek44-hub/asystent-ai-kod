@@ -2,7 +2,7 @@
 // i to, co asystent zrobił sam. Liczone z jednego zapytania `day_overview`, bez AI.
 import { arrivesAt } from "../booking/arrival.mjs";
 import { openingWords } from "../booking/openings.mjs";
-import { depositCode, depositState, depositWords, waitsForDeposit } from "../booking/deposit.mjs";
+import { depositCode, depositState, depositWords, isKeepable, waitsForDeposit } from "../booking/deposit.mjs";
 import { daySpan, layoutColumn } from "../booking/layout.mjs";
 import { money } from "../booking/money.mjs";
 import { roomLabel } from "../booking/rooms.mjs";
@@ -142,7 +142,7 @@ export function visitMatters({ settings, visits = [], matters = [], earlier = 0,
   else {
     for (const row of sent) add(2, { key: `visit:${row.id}`, kind: "visit_deposit", title: `Sprawdź wpłatę: ${who(row)}`, detail: `Klient zgłosił przelew ${sum(row)}. W tytule jest kod ${depositCode(row.id)}.`, since: row.deposit.sentAt, href: href(row), action: "Sprawdź" });
     for (const row of late) add(2, { key: `visit:${row.id}`, kind: "visit_deposit", title: `Nie ma wpłaty: ${who(row)}`, detail: `Termin wpłaty ${sum(row)} minął ${onDay(row.deposit.dueOn)}.`, since: null, href: href(row), action: "Zobacz" });
-    for (const row of refund) add(2, { key: `visit:${row.id}`, kind: "visit_deposit", title: `${row.deposit.kind === "zadatek" ? "Rozlicz" : "Zwróć"} ${word(row).acc}: ${who(row)}`, detail: `${sum(row)} za odwołaną rezerwację, ${when(row.startsAt, now)}.`, since: null, href: href(row), action: "Rozlicz" });
+    for (const row of refund) add(2, { key: `visit:${row.id}`, kind: "visit_deposit", title: `${isKeepable(row.deposit.kind) ? "Rozlicz" : "Zwróć"} ${word(row).acc}: ${who(row)}`, detail: `${sum(row)} za odwołaną rezerwację, ${when(row.startsAt, now)}.`, since: null, href: href(row), action: "Rozlicz" });
   }
   if (pending.length > 3) add(2, { key: "visits:pending", kind: "visit_pending", count: pending.length, title: `${count(pending.length, ["prośba o rezerwację czeka", "prośby o rezerwację czekają", "próśb o rezerwację czeka"])} na Twoje „tak”`, detail: `Najbliższa: ${who(pending[0])}, ${when(pending[0].startsAt, now)}.`, since: oldest(pending), href: "/calendar", action: "Potwierdź" });
   else for (const row of pending) add(2, { key: `visit:${row.id}`, kind: "visit_pending", title: `Potwierdź ${words.acc}: ${who(row)}`, detail: `${what(row)}. Klient czeka na odpowiedź.${state(row) === "planned" ? ` Potem poprosimy o ${word(row).acc} ${sum(row)}.` : ""}`, since: row.since, href: href(row), action: "Potwierdź" });

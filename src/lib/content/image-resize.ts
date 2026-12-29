@@ -18,8 +18,9 @@ async function draw(blob: Blob, maxSide: number) {
   return canvas;
 }
 
-export async function resizeForAi(blob: Blob): Promise<AiPhoto> {
-  for (const [side, quality] of [[1280, 0.82], [1024, 0.7], [800, 0.6]] as const) {
+const SIZES: ReadonlyArray<readonly [side: number, quality: number]> = [[1280, 0.82], [1024, 0.7], [800, 0.6]];
+export async function resizeForAi(blob: Blob, sizes = SIZES): Promise<AiPhoto> {
+  for (const [side, quality] of sizes) {
     const data = (await draw(blob, side)).toDataURL("image/jpeg", quality).split(",")[1] || "";
     if (data && data.length <= MAX_BASE64) return { mimeType: "image/jpeg", data };
   }

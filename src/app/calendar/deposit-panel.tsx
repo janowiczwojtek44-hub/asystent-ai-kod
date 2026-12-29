@@ -3,7 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { MoneyInput } from "@/app/ui";
 import { CopyButton } from "@/app/calendar/composer";
-import { depositCode, depositDueOn, depositFor, depositState, depositWords, transferTitle, waitsForDeposit } from "@/lib/booking/deposit.mjs";
+import { depositCode, depositDueOn, depositFor, depositState, depositWords, isKeepable, transferTitle, waitsForDeposit } from "@/lib/booking/deposit.mjs";
 import { canTakeDeposits, moreTime, type DepositStep } from "@/lib/booking/deposit-steps.mjs";
 import { money } from "@/lib/booking/money.mjs";
 import { dayKey, onDay, untilDay } from "@/lib/booking/time.mjs";
@@ -42,7 +42,7 @@ export default function DepositPanel({ visit, config, now, canManage, saving, on
     sent: `Klient zgłosił przelew ${deposit.sentAt ? day(deposit.sentAt) : ""}. Sprawdź konto i zaznacz wpłatę.`,
     late: `Termin wpłaty minął ${onDay(deposit.dueOn || today)}. Możesz dać klientowi jeszcze czas albo odwołać rezerwację.`,
     paid: `${upper(w.paid)} ${deposit.paidAt ? day(deposit.paidAt) : ""}.${rest ? ` Zostaje do zapłaty ${money(rest)}.` : ""}`,
-    refund: kind === "zadatek" ? `Rezerwacja jest odwołana, a zadatek jest u Ciebie. ${visit.cancelledBy === "client" ? "Odwołał klient, więc możesz go zatrzymać albo oddać." : "Jeśli odwołuje firma, klientowi należy się podwójna kwota. Jeśli poprosił o to klient, możesz go zatrzymać."}` : "Rezerwacja jest odwołana, a pieniądze są u Ciebie. Zaliczka wraca do klienta w całości, bez względu na to, kto odwołał.",
+    refund: isKeepable(kind) ? `Rezerwacja jest odwołana, a zadatek jest u Ciebie. ${visit.cancelledBy === "client" ? "Odwołał klient, więc możesz go zatrzymać albo oddać." : `Jeśli odwołuje firma, klientowi ${kind === "zadatek" ? "należy się podwójna kwota" : `oddajesz całą wpłaconą kwotę, czyli ${money(deposit.gr)}`}. Jeśli poprosił o to klient, możesz go zatrzymać.`}` : "Rezerwacja jest odwołana, a pieniądze są u Ciebie. Zaliczka wraca do klienta w całości, bez względu na to, kto odwołał.",
     returned: `${upper(w.returned)} ${deposit.settledAt ? day(deposit.settledAt) : ""}.`, kept: `${upper(w.kept)} ${deposit.settledAt ? day(deposit.settledAt) : ""}.`,
     none: "Nie było wpłaty. Jeśli pieniądze jednak dotarły, zaznacz to i rozlicz je z klientem.",
   };
@@ -54,7 +54,7 @@ export default function DepositPanel({ visit, config, now, canManage, saving, on
     {canManage && <div className="cal-deposit-actions">
       {waiting && upcoming && mails && button("remind", late ? `Przypomnij i daj czas ${untilDay(moreTime(visit, settings, now), today)}` : "Przypomnij e-mailem", "secondary-button")}
       {waiting && !mails && visit.phone && <button type="button" className="secondary-button" onClick={onWrite}>Wyślij dane SMS-em</button>}
-      {state === "refund" && <>{button("returned", upper(w.returned), "primary-button")}{kind === "zadatek" && button("kept", upper(w.kept), "secondary-button")}</>}
+      {state === "refund" && <>{button("returned", upper(w.returned), "primary-button")}{isKeepable(kind) && button("kept", upper(w.kept), "secondary-button")}</>}
       {lost && button("paid", w.came, "secondary-button")}
       {(waiting || state === "planned") && <>{button("waive", `Potwierdź bez ${w.gen}`)}{upcoming && <button type="button" className="text-button" disabled={busy} onClick={start}>Zmień kwotę</button>}</>}
       {state === "paid" && button("unpaid", "Cofnij wpłatę")}

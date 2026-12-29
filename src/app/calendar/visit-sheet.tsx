@@ -11,7 +11,7 @@ import ArrivalPanel from "@/app/calendar/arrival-panel";
 import { askedFields } from "@/lib/booking/arrival.mjs";
 import Composer from "@/app/calendar/composer";
 import DepositPanel from "@/app/calendar/deposit-panel";
-import { depositState, depositWords, waitsForDeposit } from "@/lib/booking/deposit.mjs";
+import { depositState, depositWords, isKeepable, waitsForDeposit } from "@/lib/booking/deposit.mjs";
 import type { DepositStep } from "@/lib/booking/deposit-steps.mjs";
 import { money, type ClientSmsType } from "@/lib/booking/messages.mjs";
 import { formatPhone } from "@/lib/booking/phone.mjs";
@@ -90,7 +90,7 @@ export default function VisitSheet({ visit, queue, config, trade, now, canManage
   const nights = stay ? daysBetween(day, dayKey(visit.endsAt)) : 0, wholeDay = block && minutes >= 1380;
   const when = stay ? `${formatDay(day)} – ${formatDay(dayKey(visit.endsAt))}, ${nights} ${pluralPl(nights, ["noc", "noce", "nocy"])}` : wholeDay ? dayKey(Date.parse(visit.endsAt) - 1) === day ? formatDay(day) : `${formatDay(day)} – ${formatDay(dayKey(Date.parse(visit.endsAt) - 1))}` : `${formatDay(day)}, ${formatTime(visit.startsAt)}–${formatTime(visit.endsAt)}`;
 
-  const footer = !canManage ? null : cancelling ? <div className="cal-clash"><p>{block ? "Usunąć to wolne?" : `Odwołać ${w.acc}?`}{visit.deposit?.paidAt && ` ${upper(depositWords(visit.deposit.kind).nom)} (${money(visit.deposit.gr)}) będzie do ${visit.deposit.kind === "zadatek" ? "rozliczenia" : "zwrotu"}.`}</p>
+  const footer = !canManage ? null : cancelling ? <div className="cal-clash"><p>{block ? "Usunąć to wolne?" : `Odwołać ${w.acc}?`}{visit.deposit?.paidAt && ` ${upper(depositWords(visit.deposit.kind).nom)} (${money(visit.deposit.gr)}) będzie do ${isKeepable(visit.deposit.kind) ? "rozliczenia" : "zwrotu"}.`}</p>
       {!block && visit.email && config.mailboxes.length > 0 && !started && <Switch label="Powiadom klienta e-mailem" checked={tell} onChange={setTell} />}
       {early > 0 && <Switch label={`Zaproponuj ten termin ${early} ${pluralPl(early, ["osobie", "osobom", "osobom"])}`} description="Chcą przyjść wcześniej. Kto pierwszy kliknie link w e-mailu, ten ma." checked={offer} onChange={setOffer} />}
       {visit.seriesId && <Switch label="Odwołaj też następne z tej serii" checked={following} onChange={setFollowing} />}

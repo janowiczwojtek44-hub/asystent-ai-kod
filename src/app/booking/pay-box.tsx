@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import Glyph from "@/app/booking/glyph";
-import { depositWords, formatAccount, type DepositKind, type DepositState } from "@/lib/booking/deposit.mjs";
+import { depositWords, refundRules, formatAccount, type DepositKind, type DepositState } from "@/lib/booking/deposit.mjs";
 import { money } from "@/lib/booking/money.mjs";
 import { formatPhone } from "@/lib/booking/phone.mjs";
 import { onDay, untilDay } from "@/lib/booking/time.mjs";
@@ -46,5 +46,5 @@ export default function PayBox({ deposit, pay, qr, terms, today, phone, busy, on
         : <button type="button" className="primary-button" disabled={busy} onClick={() => onSent(true)}>Przelew wysłany</button>}
     </div></li>
     <li className={sent ? "is-now" : ""} aria-current={sent ? "step" : undefined}><span aria-hidden="true">3</span><div><h2>Rezerwacja pewna</h2><p>{sent ? `Firma potwierdzi ją, gdy ${w.nom} dotrze. Zwykły przelew idzie najczęściej do następnego dnia roboczego.` : `Firma potwierdzi ją, gdy ${w.nom} dotrze.`}</p></div></li>
-  </ol><p className="book-pre">{terms || w.note}</p></section>;
+  </ol><p className="book-pre">{refundRules(deposit.kind, terms)}</p></section>;
 }

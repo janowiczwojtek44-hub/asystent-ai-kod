@@ -1,6 +1,6 @@
 // Treści wiadomości o wizytach: szablony, bez AI. Jeden zestaw dla e-maili z kolejki i dla
 // SMS-ów, które właściciel wysyła jednym kliknięciem ze swojego telefonu.
-import { depositState, depositWords, formatAccount, transferTitle, waitsForDeposit } from "./deposit.mjs";
+import { depositState, depositWords, formatAccount, refundRules, transferTitle, waitsForDeposit } from "./deposit.mjs";
 import { dayKey, formatDay, formatTime, ofDay, onDay, relativeDay } from "./time.mjs";
 import { formatPhone } from "./phone.mjs";
 import { money } from "./money.mjs";
@@ -73,7 +73,7 @@ export function clientEmail(type, data, { now = new Date(), visitUrl = "", booki
   const compose = (subject, ...parts) => ({ subject: `${company}: ${subject}`.slice(0, 200), body: paragraphs("Dzień dobry!", ...parts, signature(data)) });
   const { deposit } = data, d = depositWords(deposit?.kind), sum = deposit ? money(deposit.gr) : "", until = deposit?.dueOn ? `do ${ofDay(deposit.dueOn)}` : "", untilShort = deposit?.dueOn ? `do ${formatDay(deposit.dueOn, "date")}` : "";
   const waiting = waitsForDeposit({ status: visit.status, deposit }), planned = stateOf(data) === "planned";
-  if (type === "deposit") return compose(`${d.nom} ${sum} ${untilShort}`, `Ten termin trzymamy dla Ciebie. Żeby rezerwacja była pewna, wpłać ${d.acc} ${sum} ${until}.`, payment(data), visitUrl && `Dane do skopiowania i szczegóły rezerwacji:\n${visitUrl}`, details(data), hour && visit.arrival && `Przyjedziesz o innej porze? Popraw godzinę na stronie rezerwacji${orCall}.`, settings.depositTerms || d.note);
+  if (type === "deposit") return compose(`${d.nom} ${sum} ${untilShort}`, `Ten termin trzymamy dla Ciebie. Żeby rezerwacja była pewna, wpłać ${d.acc} ${sum} ${until}.`, payment(data), visitUrl && `Dane do skopiowania i szczegóły rezerwacji:\n${visitUrl}`, details(data), hour && visit.arrival && `Przyjedziesz o innej porze? Popraw godzinę na stronie rezerwacji${orCall}.`, refundRules(deposit.kind, settings.depositTerms));
   // Klient zgłosił przelew, a pieniędzy nadal nie ma: prosimy o sprawdzenie, a nie o drugą wpłatę.
   if (type === "deposit_remind" && deposit.sentAt) return compose(`nie widzimy jeszcze wpłaty ${sum}`, `Dziękujemy za zgłoszenie przelewu, ale nie widzimy go jeszcze na koncie. Sprawdź proszę, czy przelew wyszedł i czy numer konta się zgadza. Termin trzymamy dla Ciebie ${until}.`, payment(data), visitUrl && `Szczegóły rezerwacji:\n${visitUrl}`, details(data));
   if (type === "deposit_remind") return compose(`przypomnienie: ${d.nom} ${sum} ${untilShort}`, `Przypominamy o wpłacie. Termin trzymamy dla Ciebie ${until}, potem może się zwolnić.`, payment(data), visitUrl && `Przelew jest już w drodze? Daj nam znać jednym kliknięciem:\n${visitUrl}`, details(data));
@@ -83,7 +83,7 @@ export function clientEmail(type, data, { now = new Date(), visitUrl = "", booki
   if (type === "confirm" || type === "accepted") return compose(`${w.nom} ${at}`, `${type === "accepted" ? "Potwierdzamy! " : ""}${w.yours} jest ${w.booked}.`, details(data), prep, settings.rules, manage && paragraphs(manage, deadline(data)), "Do zobaczenia!");
   if (type === "arrival") return compose(`przyjazd ${formatDay(dayKey(visit.startsAt), "date")}, ${about(visit)}`, `Dziękujemy, zapisaliśmy godzinę przyjazdu: ${about(visit)}.`, details(data), manage, "Do zobaczenia!");
   if (type === "moved") return compose(`nowy termin to ${plainMoment(visit)}`, `Zmieniliśmy termin. Aktualne szczegóły:`, details(data), waiting && paragraphs(`Rezerwacja czeka na ${d.acc} ${sum} ${until}.`, payment(data)), prep, manage && paragraphs(manage, deadline(data)), "Do zobaczenia!");
-  if (type === "cancelled") return compose(`odwołujemy ${w.acc} ${at}`, `Niestety musimy odwołać ${w.acc} ${at}. Przepraszamy za kłopot.`, stateOf(data) === "refund" && (deposit.kind === "zadatek" ? `W sprawie zwrotu zadatku (${sum}) odezwiemy się osobno.` : `Wpłaconą zaliczkę (${sum}) zwrócimy.`), bookingUrl ? `Nowy termin możesz wybrać tutaj:\n${bookingUrl}` : "Odezwij się do nas, a znajdziemy nowy termin.");
+  if (type === "cancelled") return compose(`odwołujemy ${w.acc} ${at}`, `Niestety musimy odwołać ${w.acc} ${at}. Przepraszamy za kłopot.`, stateOf(data) === "refund" && (deposit.kind === "zadatek" ? `W sprawie zwrotu zadatku (${sum}) odezwiemy się osobno.` : deposit.kind === "zadatek_1x" ? `Wpłacony zadatek (${sum}) zwrócimy.` : `Wpłaconą zaliczkę (${sum}) zwrócimy.`), bookingUrl ? `Nowy termin możesz wybrać tutaj:\n${bookingUrl}` : "Odezwij się do nas, a znajdziemy nowy termin.");
   if (type === "remind_day") return compose(`przypomnienie o ${w.loc} ${at}`, `Przypominamy o ${w.loc} ${at}.`, details(data), prep, visitUrl && (hour ? `${visit.arrival ? `Przyjedziesz o innej porze? Popraw godzinę tutaj${orCall}.` : `Podaj nam jeszcze godzinę przyjazdu. Wybierz ją tutaj${orCall}.`} Jednym kliknięciem potwierdzisz też przyjazd albo dasz znać, że nie możesz:\n${visitUrl}`
     : `Potwierdź jednym kliknięciem albo daj znać, że nie możesz:\n${visitUrl}`), "Do zobaczenia!");
   if (type === "remind_soon") return compose(`${w.nom} ${at}`, `Do zobaczenia ${at}!`, details(data), prep, visitUrl && (hour ? `${visit.arrival ? "Zmieniła się godzina przyjazdu? Popraw ją tutaj" : "Podaj nam godzinę przyjazdu. Wybierz ją tutaj"}${orCall}:\n${visitUrl}` : `Szczegóły i dojazd:\n${visitUrl}`));
@@ -110,7 +110,7 @@ export function clientSms(type, data, { now = new Date(), visitUrl = "", booking
   if (type === "remind") return start(`przypominamy o ${w.loc} ${at}${coming}.${visitUrl ? ` ${hour && !visit.arrival ? "Podaj godzinę przyjazdu i potwierdź pobyt" : `Potwierdź lub ${stay ? "odwołaj" : "zmień termin"}`}: ${visitUrl}` : " Do zobaczenia!"}`);
   if (type === "confirm") return start(`${w.nom} ${at}${coming} – zapisane.${visitUrl ? ` Szczegóły${stay ? "" : " i zmiana terminu"}: ${visitUrl}` : " Do zobaczenia!"}`);
   if (type === "moved") return start(`nowy termin to ${plainMoment(visit)}.${visitUrl ? ` Szczegóły: ${visitUrl}` : ""}`);
-  if (type === "cancelled") return start(`niestety musimy odwołać ${w.acc} ${at}. Przepraszamy!${stateOf(data) === "refund" && deposit.kind === "zaliczka" ? " Wpłaconą zaliczkę zwrócimy." : ""}${bookingUrl ? ` Nowy termin: ${bookingUrl}` : ""}`);
+  if (type === "cancelled") return start(`niestety musimy odwołać ${w.acc} ${at}. Przepraszamy!${stateOf(data) !== "refund" || deposit.kind === "zadatek" ? "" : deposit.kind === "zadatek_1x" ? " Wpłacony zadatek zwrócimy." : " Wpłaconą zaliczkę zwrócimy."}${bookingUrl ? ` Nowy termin: ${bookingUrl}` : ""}`);
   if (type === "early") return start(`zwolnił się wcześniejszy termin${freeAt ? `: ${whenText(freeAt, now)}` : ""}. Jeśli pasuje, odpisz TAK.`);
   if (type === "invite") return start(`zapraszamy na ${w.next}.${bookingUrl ? ` Wolne terminy: ${bookingUrl}` : " Odpisz, a znajdziemy termin."}`);
   if (type === "onway") return "Dzień dobry, jestem już w drodze. Do zobaczenia za chwilę!";

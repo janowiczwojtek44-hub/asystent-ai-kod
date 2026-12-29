@@ -5,7 +5,7 @@ import Link from "next/link";
 import AppIcon from "@/app/app-icon";
 import { api, errorText } from "@/app/calendar/api";
 import { CopyButton, SendButtons } from "@/app/calendar/composer";
-import { depositCode, depositState, depositWords, waitsForDeposit } from "@/lib/booking/deposit.mjs";
+import { depositCode, depositState, depositWords, isKeepable, waitsForDeposit } from "@/lib/booking/deposit.mjs";
 import { clientSms, visitSummary } from "@/lib/booking/messages.mjs";
 import { money } from "@/lib/booking/money.mjs";
 import { addDays, dayKey, formatTime, relativeDay, untilDay } from "@/lib/booking/time.mjs";
@@ -67,7 +67,7 @@ export function Deposits({ deposits, config, now, canManage, onChanged, onOpen, 
   return <section className="cal-card cal-inbox cal-deposits" aria-label="Zaliczki">
     <header><h2>Zaliczki</h2></header>
     <ul>{shown.map(visit => {
-      const deposit = visit.deposit!, state = depositState(visit, now), w = depositWords(deposit.kind), keepable = deposit.kind === "zadatek";
+      const deposit = visit.deposit!, state = depositState(visit, now), w = depositWords(deposit.kind), keepable = isKeepable(deposit.kind);
       const label = state === "sent" ? "Klient zgłosił przelew" : state === "late" ? "Minął termin wpłaty" : state === "refund" ? keepable ? "Do rozliczenia" : "Do zwrotu" : `Czekamy ${untilDay(deposit.dueOn || today, today)}`;
       return <li key={visit.id} className={`is-${state}`}>
         <button type="button" className="cal-inbox-main" onClick={() => onOpen(visit)}><small>{label}</small><strong>{visit.who || visit.title}</strong><span>{money(deposit.gr)}{state === "refund" ? "" : `, kod ${depositCode(visit.id)}`}<br />{visitSummary({ ...visit, title: visitTitle(visit, config.resources) }, now)}</span></button>

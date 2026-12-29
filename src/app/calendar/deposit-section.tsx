@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { MaskedInput, MoneyInput, Section, SelectCards, Switch } from "@/app/ui";
 import { Segmented } from "@/app/ui/sheet";
 import { Choice, type SaveConfig } from "@/app/calendar/fields";
-import { bankAccount, depositFor, depositWords, formatAccount, type DepositKind, type DepositMode } from "@/lib/booking/deposit.mjs";
+import { bankAccount, depositFor, depositWords, formatAccount, isKeepable, refundRules, type DepositKind, type DepositMode } from "@/lib/booking/deposit.mjs";
 import { money } from "@/lib/booking/money.mjs";
 import { formatPhone, normalizePhone } from "@/lib/booking/phone.mjs";
 import { upper } from "@/lib/booking/view";
@@ -39,7 +39,7 @@ export default function DepositSection({ config, trade, save }: { config: Bookin
   // Zapisane gdzie indziej (np. z karty pokoju) nie nadpisuje tego, co właśnie wpisujesz.
   useEffect(() => { if (!dirty) setDraft(settings.deposit_mode !== "none" ? draftOf(settings) : null); }, [settings, dirty]);
   const change = (values: Partial<Draft>) => { setDraft(current => current && { ...current, ...values }); setDirty(true); setErrors({}); };
-  const w = depositWords(draft?.deposit_kind), many = draft?.deposit_kind === "zadatek" ? "zadatki" : "zaliczki", sample = draft ? example(config, draft) : "";
+  const w = depositWords(draft?.deposit_kind), keepable = isKeepable(draft?.deposit_kind), many = keepable ? "zadatki" : "zaliczki", sample = draft ? example(config, draft) : "";
   const items = stays ? config.resources.filter(item => item.kind === "room" && !item.twin_of) : config.services, unpriced = draft?.deposit_mode === "percent" ? items.filter(item => item.is_active && item.online && item.price_gr === null && item.deposit_gr === null).map(item => item.name) : [];
 
   const toggle = async (on: boolean) => {
@@ -79,10 +79,15 @@ export default function DepositSection({ config, trade, save }: { config: Bookin
       {sample ? <p className="cal-example">Przykład. {sample}</p> : draft.deposit_mode === "chosen" && <p className="cal-example">Żadna pozycja nie ma jeszcze kwoty. Wpiszesz ją w zakładce {stays ? "Pokoje i domki" : `Usługi i ${trade.staff.many.toLowerCase()}`}.</p>}
       {unpriced.length > 0 && <p className="ui-hint">Bez ceny nie policzymy procentu, więc tu wpłaty nie będzie: {unpriced.slice(0, 4).join(", ")}{unpriced.length > 4 ? ` i jeszcze ${unpriced.length - 4}` : ""}. Dodaj cenę albo własną kwotę.</p>}
 
-      <SelectCards label="Na jakich zasadach" value={draft.deposit_kind} onChange={value => change({ deposit_kind: value as DepositKind })} options={[
+      <SelectCards label="Na jakich zasadach" value={keepable ? "zadatek" : "zaliczka"} onChange={value => { if ((value === "zadatek") !== keepable) change({ deposit_kind: value as DepositKind }); }} options={[
         { value: "zaliczka", title: "Zaliczka", description: "Gdy rezerwacja nie dojdzie do skutku, wraca do klienta w całości, także gdy odwoła klient." },
-        { value: "zadatek", title: "Zadatek", description: "Gdy odwoła klient, możesz go zatrzymać. Gdy odwołasz Ty, oddajesz podwójnie." },
+        { value: "zadatek", title: "Zadatek", description: "Gdy odwoła klient, możesz go zatrzymać. Gdy odwołasz Ty, oddajesz go klientowi." },
       ]} />
+      {keepable && <SelectCards label="Gdy to Ty odwołasz rezerwację" value={draft.deposit_kind} onChange={value => change({ deposit_kind: value as DepositKind })} options={[
+        { value: "zadatek_1x", title: "Oddajesz tę samą kwotę", description: "Klient dostaje z powrotem tyle, ile wpłacił. Przeczyta o tym przed wpłatą." },
+        { value: "zadatek", title: "Oddajesz podwójnie", description: "Tak mówi ustawa, gdy nie umówicie się inaczej." },
+      ]} />}
+      {draft.deposit_kind !== settings.deposit_kind && enabled && <p className="ui-hint">Dotyczy nowych rezerwacji. Te, które już są, zostają na zasadach z dnia zapisu.</p>}
       {!stays && <p className="ui-hint">Kto rezerwuje usługę przez internet, zwykle może zrezygnować w ciągu 14 dni i wtedy wpłata wraca. Są wyjątki, na przykład gastronomia i rozrywka w ustalonym terminie. <a className="text-link" href={RULES_URL} target="_blank" rel="noopener noreferrer">Sprawdź w UOKiK</a></p>}
 
       <div className={`ui-field ${errors.account ? "has-error" : ""}`}><label className="ui-label" htmlFor="deposit-account">Numer konta</label>
@@ -94,7 +99,7 @@ export default function DepositSection({ config, trade, save }: { config: Bookin
         <label className="ui-field"><span className="ui-label">Odbiorca przelewu</span><input maxLength={70} autoComplete="off" placeholder={config.business.name || "Nazwa firmy"} value={draft.pay_name} onChange={event => change({ pay_name: event.target.value })} /></label>
         <div><MaskedInput mask="phone" label="BLIK na telefon" hint={errors.blik ? "" : "Jeśli chcesz, zamiast konta albo obok niego."} value={draft.blik} onChange={blik => change({ blik })} />{errors.blik && <p className="ui-error" role="alert">{errors.blik}</p>}</div>
       </div>
-      <label className="ui-field"><span className="ui-label">Własne zasady zwrotu</span><textarea rows={3} maxLength={600} placeholder="np. Przy odwołaniu do 14 dni przed przyjazdem oddajemy całość." value={draft.deposit_terms} onChange={event => change({ deposit_terms: event.target.value })} /><small className="ui-hint">Puste pole oznacza, że klient przeczyta: „{w.note}”</small></label>
+      <label className="ui-field"><span className="ui-label">Własne zasady zwrotu</span><textarea rows={3} maxLength={600} placeholder="np. Przy odwołaniu do 14 dni przed przyjazdem oddajemy całość." value={draft.deposit_terms} onChange={event => change({ deposit_terms: event.target.value })} /><small className="ui-hint">{draft.deposit_terms.trim() ? <>Klient przeczyta: „{refundRules(draft.deposit_kind, draft.deposit_terms.trim())}”</> : <>Puste pole oznacza, że klient przeczyta: „{w.note}”</>}</small></label>
       <Switch label="Zwalniaj termin, gdy nie ma wpłaty" description={draft.deposit_release ? "W południe następnego dnia roboczego odwołamy rezerwację i damy znać klientowi oraz Tobie. Zgłoszonych przelewów nie ruszamy." : "Decyzja należy do Ciebie. Dzień po terminie wyślemy przypomnienie."} checked={draft.deposit_release} onChange={deposit_release => change({ deposit_release })} />
       {dirty && <div className="cal-send"><button type="button" className="primary-button" disabled={saving} onClick={() => void store()}>{saving ? "Zapisuję…" : enabled ? "Zapisz" : `Zapisz i włącz ${many}`}</button><button type="button" className="text-button" disabled={saving} onClick={() => { setErrors({}); setDraft(enabled ? draftOf(settings) : null); setDirty(false); }}>{enabled ? "Cofnij zmiany" : "Anuluj"}</button></div>}
     </>}

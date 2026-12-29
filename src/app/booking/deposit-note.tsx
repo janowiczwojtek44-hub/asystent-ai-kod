@@ -1,4 +1,4 @@
-import { depositDueOn, depositWords } from "@/lib/booking/deposit.mjs";
+import { depositDueOn, depositWords, refundRules } from "@/lib/booking/deposit.mjs";
 import { money } from "@/lib/booking/money.mjs";
 import type { PublicPage } from "@/lib/booking/public-page";
 import { atWarsaw, untilDay } from "@/lib/booking/time.mjs";
@@ -18,7 +18,7 @@ export default function DepositNote({ page, ask, today }: { page: PublicPage; as
   return <section className="book-deposit" aria-label={upper(w.nom)}>
     <p className="book-deposit-sum"><strong>{upper(w.nom)} {money(ask.gr)}</strong><span>{page.autoConfirm ? untilDay(ask.dueOn, today) : "po potwierdzeniu terminu"}</span></p>
     <p>{page.autoConfirm ? "Do tego dnia trzymamy termin dla Ciebie. Dane do przelewu zobaczysz od razu po rezerwacji." : "Najpierw potwierdzimy termin, potem wyślemy dane do wpłaty. Teraz nic nie płacisz."}{ask.restGr > 0 ? ` Zostanie do zapłaty ${money(ask.restGr)}.` : ""}</p>
-    <p className="book-pre">{rules.terms || w.note}</p>
+    <p className="book-pre">{refundRules(rules.kind, rules.terms)}</p>
   </section>;
 }
 

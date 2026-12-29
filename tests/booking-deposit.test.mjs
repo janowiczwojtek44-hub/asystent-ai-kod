@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { bankAccount, depositCode, depositDueOn, depositFor, depositRule, depositSentence, depositState, depositWords, formatAccount, transferQr, transferTitle, waitsForDeposit } from "../src/lib/booking/deposit.mjs";
+import { bankAccount, depositCode, depositDueOn, depositFor, depositRule, depositSentence, depositState, depositWords, formatAccount, isKeepable, refundRules, transferQr, transferTitle, waitsForDeposit } from "../src/lib/booking/deposit.mjs";
 import { qrCode } from "../src/lib/ui/qr.mjs";
 
 const off = { deposit_mode: "none", deposit_percent: 30, deposit_fixed_gr: 20000 }, percent = { ...off, deposit_mode: "percent" }, fixed = { ...off, deposit_mode: "fixed" }, chosen = { ...off, deposit_mode: "chosen" };
@@ -84,6 +84,10 @@ test("kod QR ma układ polskich banków i nigdy nie psuje go nazwa firmy", () =>
 test("zaliczka i zadatek odmieniają się same", () => {
   assert.equal(depositWords("zaliczka").acc, "zaliczkę");
   assert.equal(depositWords("zadatek").gen, "zadatku");
+  assert.deepEqual(["zaliczka", "zadatek", "zadatek_1x"].map(isKeepable), [false, true, true]);
+  assert.match(refundRules("zadatek", ""), /podwójną kwotę/);
+  assert.equal(refundRules("zadatek", "Do 14 dni oddajemy."), "Do 14 dni oddajemy.");
+  assert.equal(refundRules("zadatek_1x", "Do 14 dni oddajemy."), "Do 14 dni oddajemy.\nJeśli rezerwację odwoła firma, oddaje całą wpłaconą kwotę.", "własny opis nie przemilcza umówionej zasady");
   assert.equal(depositWords("cokolwiek").nom, "zaliczka");
 });
 

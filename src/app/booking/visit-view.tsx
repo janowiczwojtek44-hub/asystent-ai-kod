@@ -10,7 +10,7 @@ import { Identity, mapHref, type Company } from "@/app/booking/identity";
 import PayBox, { type PayData, type VisitDeposit } from "@/app/booking/pay-box";
 import { ask, send, useFreeDays } from "@/app/booking/use-free-days";
 import WhenVisit, { type Moment } from "@/app/booking/when-visit";
-import { depositWords } from "@/lib/booking/deposit.mjs";
+import { depositWords, isKeepable } from "@/lib/booking/deposit.mjs";
 import { money } from "@/lib/booking/money.mjs";
 import { formatPhone, normalizePhone } from "@/lib/booking/phone.mjs";
 import type { PublicDay, PublicSlot } from "@/lib/booking/public-page";
@@ -128,7 +128,7 @@ export default function VisitView({ data, nowIso, saved, qr }: { data: VisitPage
         {picked ? <><p>Nowy termin: <strong>{formatDay(picked.day)}, {picked.slot.label}</strong></p><div className="book-actions"><button type="button" className="primary-button" disabled={busy} onClick={() => void act({ action: "move", start: picked.slot.start }, "Termin zmieniony.")}>{busy ? "Zapisuję…" : "Zmień termin"}</button><button type="button" className="secondary-button" onClick={() => setPicked(null)}>Wybierz inny</button></div></>
           : <><WhenVisit free={free} today={today} value={null} group={data.group} onPick={(key, slot) => { setHover(null); setPicked({ day: key, slot }); }} onPreview={setHover} /><button type="button" className="text-button" onClick={() => { setMode(""); setHover(null); }}>Zostaw bez zmian</button></>}
       </div>}
-      {mode === "cancel" && <div className="book-change"><h2>Odwołać {w.acc}?</h2>{deposit?.state === "paid" && <p className="book-note book-pre"><strong>{upper(d.nom)} {money(deposit.gr)}:</strong> {data.depositTerms || (deposit.kind === "zadatek" ? "gdy to Ty odwołujesz rezerwację, firma może go zatrzymać." : "jest do zwrotu. Firma odezwie się w tej sprawie.")}</p>}<div className="ui-field"><label className="ui-label" htmlFor="powod">Powód (nieobowiązkowo)</label><input id="powod" maxLength={300} value={reason} onChange={event => setReason(event.target.value)} /></div>
+      {mode === "cancel" && <div className="book-change"><h2>Odwołać {w.acc}?</h2>{deposit?.state === "paid" && <p className="book-note book-pre"><strong>{upper(d.nom)} {money(deposit.gr)}:</strong> {data.depositTerms || (isKeepable(deposit.kind) ? "gdy to Ty odwołujesz rezerwację, firma może go zatrzymać." : "jest do zwrotu. Firma odezwie się w tej sprawie.")}</p>}<div className="ui-field"><label className="ui-label" htmlFor="powod">Powód (nieobowiązkowo)</label><input id="powod" maxLength={300} value={reason} onChange={event => setReason(event.target.value)} /></div>
         <div className="book-actions"><button type="button" className="danger-button" disabled={busy} onClick={() => void act({ action: "cancel", reason }, "Odwołane. Dziękujemy za wiadomość.")}>{busy ? "Zapisuję…" : "Tak, odwołaj"}</button><button type="button" className="secondary-button" onClick={() => setMode("")}>Zostaw</button></div></div>}
 
       {!data.open && !arriving && <div className="book-actions">{data.bookingPath && <Link className="primary-button" href={data.bookingPath}>Zarezerwuj {w.next}</Link>}{past && data.reviewUrl && <a className="secondary-button" href={data.reviewUrl} target="_blank" rel="noopener noreferrer">Zostaw opinię w Google</a>}</div>}

@@ -27,6 +27,8 @@ test("prośba o zaliczkę: ile, do kiedy, gdzie wpłacić i co to znaczy", () =>
 test("zadatek pisze o sobie po swojemu", () => {
   const data = { ...STAY, deposit: { ...deposit, kind: "zadatek" } }, { subject, body } = clientEmail("deposit", data, LINKS);
   assert.match(subject, /zadatek 300 zł/); assert.match(body, /wpłać zadatek 300 zł/); assert.match(body, /podwójną kwotę/); assert.doesNotMatch(body, /zaliczk/i);
+  const same = clientEmail("deposit", { ...STAY, deposit: { ...deposit, kind: "zadatek_1x" } }, LINKS);
+  assert.match(same.subject, /zadatek 300 zł/); assert.match(same.body, /oddaje całą wpłaconą kwotę/); assert.doesNotMatch(same.body, /podwójn|1x/);
   assert.match(clientEmail("paid", { ...paid, deposit: { ...paid.deposit, kind: "zadatek" } }, LINKS).body, /zadatek dotarł\./);
 });
 
@@ -50,6 +52,8 @@ test("przypomnienie, zwolniony termin i odwołanie mówią, co z pieniędzmi", (
   const off = { ...paid, visit: { ...paid.visit, status: "cancelled" } };
   assert.match(clientEmail("cancelled", off, LINKS).body, /Wpłaconą zaliczkę \(300 zł\) zwrócimy\./);
   assert.match(clientEmail("cancelled", { ...off, deposit: { ...off.deposit, kind: "zadatek" } }, LINKS).body, /W sprawie zwrotu zadatku \(300 zł\) odezwiemy się osobno\./);
+  assert.match(clientEmail("cancelled", { ...off, deposit: { ...off.deposit, kind: "zadatek_1x" } }, LINKS).body, /Wpłacony zadatek \(300 zł\) zwrócimy\./);
+  assert.match(clientSms("cancelled", { ...off, deposit: { ...off.deposit, kind: "zadatek_1x" } }, LINKS), /Wpłacony zadatek zwrócimy/);
   assert.doesNotMatch(clientEmail("cancelled", { ...STAY, visit: { ...STAY.visit, status: "cancelled" } }, LINKS).body, /zaliczk/i, "bez wpłaty nie ma czego zwracać");
 });
 

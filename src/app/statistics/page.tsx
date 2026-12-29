@@ -27,7 +27,7 @@ type Summary = {
   clients: number; returning: number; new_clients: number; messages: number; services: Array<{ name: string; count: number; revenue_gr: number }>; weekdays: number[];
 };
 const FEATURES = new Map([
-  ["content_generation", "Pisanie postów"], ["social_post_revision", "Poprawianie postów"], ["gmail_reply_suggestion", "Odpowiedzi w skrzynce"], ["scheduled_social_suggestion", "Automatyczne propozycje postów"],
+  ["content_generation", "Pisanie postów"], ["social_post_revision", "Poprawianie postów"], ["gmail_reply_suggestion", "Odpowiedzi w skrzynce"], ["scheduled_social_suggestion", "Automatyczne propozycje postów"], ["inbox_classification", "Segregowanie wiadomości"], ["photo_description", "Opisy zdjęć"],
   ["autoreklama_generation", "Propozycje reklam (wycofane)"], ["autoreklama_revision", "Poprawianie reklam (wycofane)"], ["unclassified", "Inne"],
 ]);
 const PLATFORMS = new Map([["facebook", "Facebook"], ["instagram", "Instagram"]]);

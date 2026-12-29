@@ -8,7 +8,7 @@ import { appUrl } from "@/lib/app-url.mjs";
 import { openTimes } from "@/lib/booking/arrival.mjs";
 import { bookOnline, freeHours, planBooking, type Booked, type OpenPage, type Refusal } from "@/lib/booking/book-online";
 import { changeDeadline, privacyNote } from "@/lib/booking/client-terms";
-import { depositDueOn, depositWords } from "@/lib/booking/deposit.mjs";
+import { depositDueOn, depositWords, refundRules } from "@/lib/booking/deposit.mjs";
 import { money } from "@/lib/booking/money.mjs";
 import { withOrigin } from "@/lib/booking/origin.mjs";
 import { formatPhone, normalizePhone } from "@/lib/booking/phone.mjs";
@@ -94,7 +94,7 @@ function choose<T extends { label: string }>(items: T[], wanted = ""): T | null 
 }
 
 const priceOf = (item: PublicService) => item.priceGr ? `${item.priceFrom ? "od " : ""}${money(item.priceGr)}` : "cenę poda firma";
-const depositOf = (page: PublicPage, gr: number | null) => gr && page.deposit ? `${page.deposit.kind} ${money(gr)}` : "";
+const depositOf = (page: PublicPage, gr: number | null) => gr && page.deposit ? `${depositWords(page.deposit.kind).nom} ${money(gr)}` : "";
 const serviceLine = (page: PublicPage) => (item: PublicService & { label: string }) => `- ${[`${item.label}: ${durationLabel(item.minutes)}`, priceOf(item), depositOf(page, item.depositGr), item.seats > 1 && `grupa do ${item.seats} osób`, item.place === "client" && "firma przyjeżdża do klienta", item.place === "remote" && "zdalnie"].filter(Boolean).join(", ")}`;
 const unitsOf = (units: GuestUnit[]) => units.map(unit => clean(unitText(unit))).join("; ");
 const roomLine = (item: PublicRoom & { label: string }) => `- ${[`${item.label}: do ${item.capacity} ${pluralPl(item.capacity, ["osoby", "osób", "osób"])}`, item.priceGr ? `${money(item.priceGr)} za noc` : "cenę poda firma"].join(", ")}${item.pick ? `. Można wybrać konkretny pokój (numer_pokoju): ${unitsOf(item.units)}` : ""}`;
@@ -110,8 +110,8 @@ function rulesOf(page: PublicPage) {
 }
 const depositRules = (page: PublicPage, gr: number | null) => {
   if (!gr || !page.deposit) return "";
-  const { kind, days, terms } = page.deposit, note = depositWords(kind).note;
-  return `${upper(kind)}: ${money(gr)}, ${!page.autoConfirm ? "płatna po potwierdzeniu terminu przez firmę" : days ? `na wpłatę ${pluralPl(days, ["jest", "są", "jest"])} ${days} ${pluralPl(days, ["dzień", "dni", "dni"])}` : "do wpłaty tego samego dnia"}. ${terms ? quote(terms, 600) : note}`;
+  const { kind, days, terms } = page.deposit, { nom, note } = depositWords(kind), rule = terms ? quote(terms, 600) : "";
+  return `${upper(nom)}: ${money(gr)}, ${!page.autoConfirm ? "płatna po potwierdzeniu terminu przez firmę" : days ? `na wpłatę ${pluralPl(days, ["jest", "są", "jest"])} ${days} ${pluralPl(days, ["dzień", "dni", "dni"])}` : "do wpłaty tego samego dnia"}. ${rule ? refundRules(kind, rule) : note}`;
 };
 function neededFor(page: PublicPage, address: boolean) {
   const questions = page.fields.map(field => clean(field.label, 40)).join(", ");

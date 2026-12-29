@@ -4,7 +4,8 @@
  * id and parameters, and everything below decides the amount.
  *
  * Order of calculation (rounded half-up to a grosz after every percentage step):
- *   1. base price × quantity
+ *   1. base price × quantity (× times, e.g. persons × nights), plus the same for every
+ *      other group with its own price (e.g. children)
  *   2. multipliers (percentage of the base amount, e.g. express +30%)
  *   3. per-unit surcharges over a threshold (e.g. km above 20)
  *   4. fixed surcharges
@@ -12,12 +13,17 @@
  *   6. minimum order amount
  *   7. VAT
  */
+import { pluralPl } from "../plural-pl.mjs";
 
-export const QUOTE_UNITS = ["szt", "m2", "mb", "godz", "km", "kg", "dzien", "projekt", "usluga"];
+export const QUOTE_UNITS = ["szt", "m2", "mb", "godz", "km", "kg", "dzien", "projekt", "usluga", "osoba", "doba", "osobodoba"];
 export const VAT_RATES_BP = [0, 500, 800, 2300];
 export const MODIFIER_TYPES = ["multiplier", "surcharge", "per_unit_over", "discount"];
 export const PARAM_TYPES = ["number", "text", "choice", "boolean"];
 const UNIT_LABELS = { szt: "szt.", m2: "m²", mb: "mb", godz: "godz.", km: "km", kg: "kg", dzien: "dni", projekt: "", usluga: "" };
+const PERSONS = ["osoba", "osoby", "osób"], NIGHTS = ["doba", "doby", "dób"];
+/** Osób i dób nie da się dzielić, więc odmieniamy je i pilnujemy pełnych liczb. */
+const COUNTED = { osoba: PERSONS, osobodoba: PERSONS, doba: NIGHTS };
+const amountWithUnit = (value, unit) => COUNTED[unit] ? `${formatNumberPl(value)} ${pluralPl(value, COUNTED[unit])}` : `${formatNumberPl(value)}${UNIT_LABELS[unit] ? ` ${UNIT_LABELS[unit]}` : ""}`;
 const MAX_GR = 100_000_000_00; // 100 mln zł
 
 const isInt = (value, min = 0, max = MAX_GR) => Number.isInteger(value) && value >= min && value <= max;
@@ -107,6 +113,19 @@ export function normalizeService(input) {
   });
   const quantityParam = input.quantityParam ? String(input.quantityParam) : null;
   if (quantityParam && normalizedParams.find(param => param.key === quantityParam)?.type !== "number") throw new Error("Parametr ilości musi być liczbą.");
+  const timesParam = input.timesParam ? String(input.timesParam) : null;
+  if (timesParam && (!quantityParam || timesParam === quantityParam || normalizedParams.find(param => param.key === timesParam)?.type !== "number")) throw new Error("Sprawdź, przez co mnożymy cenę.");
+  // Osobne ceny grup liczymy tylko od stałej ceny: widełki mają jedną parę kwot.
+  const rates = pricingMode === "fixed" && Array.isArray(input.rates) ? input.rates : [];
+  if (rates.length > 5) throw new Error("Usługa może mieć najwyżej 5 dodatkowych cen.");
+  const priced = new Set([quantityParam, timesParam]);
+  const normalizedRates = rates.map(rate => {
+    const param = normalizedParams.find(item => item.key === rate?.param);
+    if (!quantityParam || param?.type !== "number" || priced.has(param.key)) throw new Error("Sprawdź, kogo dotyczy każda cena.");
+    if (!isInt(rate.amountGr)) throw new Error(`Podaj cenę: ${param.label}.`);
+    priced.add(param.key);
+    return { param: param.key, amountGr: rate.amountGr };
+  });
   const modifiers = Array.isArray(input.modifiers) ? input.modifiers : [];
   if (modifiers.length > 20) throw new Error("Maksymalnie 20 dopłat i rabatów.");
   const normalizedModifiers = modifiers.map(modifier => {
@@ -133,7 +152,7 @@ export function normalizeService(input) {
   return {
     id: String(input.id || ""), name, description: cleanText(input.description, 600), unit, vatBp, pricingMode,
     basePriceGr: pricingMode === "fixed" ? basePriceGr : 0, rangeMinGr: pricingMode === "range" ? rangeMinGr : null, rangeMaxGr: pricingMode === "range" ? rangeMaxGr : null,
-    quantityParam, parameters: normalizedParams, modifiers: normalizedModifiers,
+    quantityParam, timesParam, rates: normalizedRates, parameters: normalizedParams, modifiers: normalizedModifiers,
   };
 }
 
@@ -197,10 +216,17 @@ function conditionMet(when, values) {
 }
 
 function priceOnce(service, values, settings, basePriceGr) {
-  const quantity = service.quantityParam ? values[service.quantityParam] : 1;
-  const unitLabel = UNIT_LABELS[service.unit];
-  const baseAmount = roundGr(basePriceGr * quantity);
-  const lines = [{ kind: "base", label: service.quantityParam ? `${service.name} (${formatNumberPl(quantity)}${unitLabel ? ` ${unitLabel}` : ""} × ${formatPln(basePriceGr)})` : service.name, amountGr: baseAmount }];
+  const times = service.timesParam ? values[service.timesParam] : 1;
+  const groups = [{ param: service.quantityParam, amountGr: basePriceGr }, ...service.rates].map(group => ({ ...group, count: group.param ? values[group.param] ?? 0 : 1 }));
+  const quantity = groups.reduce((sum, group) => sum + group.count, 0);
+  const lines = groups.filter(group => group.count > 0).map(group => {
+    // „Śniadanie, dzieci (50,00 zł × 2 osoby × 4 doby)”: klient widzi całe mnożenie.
+    const name = service.rates.length ? `${service.name}, ${service.parameters.find(param => param.key === group.param).label.toLocaleLowerCase("pl")}` : service.name;
+    const count = amountWithUnit(group.count, service.unit), price = formatPln(group.amountGr);
+    const nights = service.unit === "osobodoba" ? `${formatNumberPl(times)} ${pluralPl(times, NIGHTS)}` : formatNumberPl(times);
+    return { kind: "base", label: !service.quantityParam ? name : service.timesParam ? `${name} (${price} × ${count} × ${nights})` : `${name} (${count} × ${price})`, amountGr: roundGr(group.amountGr * group.count * times) };
+  });
+  const baseAmount = lines.reduce((sum, line) => sum + line.amountGr, 0);
   let subtotal = baseAmount;
   const active = service.modifiers.filter(modifier => conditionMet(modifier.when, values));
   for (const modifier of active.filter(item => item.type === "multiplier")) {
@@ -243,9 +269,12 @@ function priceOnce(service, values, settings, basePriceGr) {
 export function calculateQuote(service, params, settings = {}) {
   const validation = validateQuoteParams(service, params);
   if (!validation.ok) return { ok: false, missing: validation.missing, errors: validation.errors };
-  if (service.quantityParam && !(validation.values[service.quantityParam] > 0)) {
-    return { ok: false, missing: [], errors: { [service.quantityParam]: "Ilość musi być większa od zera." } };
-  }
+  const counted = [service.quantityParam, ...service.rates.map(rate => rate.param)].filter(Boolean), { values } = validation;
+  const problem = (key, text) => ({ ok: false, missing: [], errors: { [key]: text } });
+  if (counted.length && !counted.some(key => values[key] > 0)) return problem(service.quantityParam, "Ilość musi być większa od zera.");
+  if (service.timesParam && !(values[service.timesParam] > 0)) return problem(service.timesParam, "Ilość musi być większa od zera.");
+  const broken = COUNTED[service.unit] && [...counted, service.timesParam].find(key => key && values[key] !== undefined && !Number.isInteger(values[key]));
+  if (broken) return problem(broken, `${service.parameters.find(param => param.key === broken).label}: podaj pełną liczbę.`);
   if (service.pricingMode === "range") {
     const min = priceOnce(service, validation.values, settings, service.rangeMinGr);
     const max = priceOnce(service, validation.values, settings, service.rangeMaxGr);
@@ -266,7 +295,7 @@ export function priceListForAi(services) {
 export function serviceFromRow(row) {
   return normalizeService({
     id: row.id, name: row.name, description: row.description, unit: row.unit, vatBp: row.vat_bp, pricingMode: row.pricing_mode,
-    basePriceGr: row.base_price_gr, rangeMinGr: row.range_min_gr, rangeMaxGr: row.range_max_gr, quantityParam: row.quantity_param,
+    basePriceGr: row.base_price_gr, rangeMinGr: row.range_min_gr, rangeMaxGr: row.range_max_gr, quantityParam: row.quantity_param, timesParam: row.times_param, rates: row.rates,
     parameters: row.parameters, modifiers: row.modifiers,
   });
 }

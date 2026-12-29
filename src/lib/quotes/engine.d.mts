@@ -1,4 +1,4 @@
-export type QuoteUnit = "szt" | "m2" | "mb" | "godz" | "km" | "kg" | "dzien" | "projekt" | "usluga";
+export type QuoteUnit = "szt" | "m2" | "mb" | "godz" | "km" | "kg" | "dzien" | "projekt" | "usluga" | "osoba" | "doba" | "osobodoba";
 export type QuoteCondition = { param: string; equals?: string | number | boolean; gte?: number; lte?: number } | null;
 export type QuoteParameter = { key: string; label: string; type: "number" | "text" | "choice" | "boolean"; required: boolean; min?: number; max?: number; options?: string[] };
 export type QuoteModifier =
@@ -8,6 +8,8 @@ export type QuoteModifier =
 export type QuoteService = {
   id: string; name: string; description: string; unit: QuoteUnit; vatBp: number; pricingMode: "fixed" | "range";
   basePriceGr: number; rangeMinGr: number | null; rangeMaxGr: number | null; quantityParam: string | null;
+  /** Mnożnik ceny obok ilości, np. liczba dób. */ timesParam: string | null;
+  /** Inne ceny dla kolejnych grup, np. dzieci. */ rates: Array<{ param: string; amountGr: number }>;
   parameters: QuoteParameter[]; modifiers: QuoteModifier[];
 };
 export type QuoteLine = { kind: string; label: string; amountGr: number };

@@ -7,7 +7,14 @@ const WORDS = {
   zaliczka: { nom: "zaliczka", gen: "zaliczki", acc: "zaliczkę", it: "ją", paid: "wpłacona", returned: "zwrócona", kept: "zatrzymana", arrived: "dotarła", came: "Wpłynęła", note: "Zaliczka wlicza się do ceny. Jeśli rezerwacja nie dojdzie do skutku, jest do zwrotu." },
   zadatek: { nom: "zadatek", gen: "zadatku", acc: "zadatek", it: "go", paid: "wpłacony", returned: "zwrócony", kept: "zatrzymany", arrived: "dotarł", came: "Wpłynął", note: "Zadatek wlicza się do ceny. Jeśli odwołasz rezerwację, firma może go zatrzymać. Jeśli odwoła ją firma, oddaje podwójną kwotę." },
 };
+// Zadatek bez podwajania: strony mogą umówić się inaczej, niż mówi ustawa, więc klient czyta to, zanim wpłaci.
+WORDS.zadatek_1x = { ...WORDS.zadatek, note: "Zadatek wlicza się do ceny. Jeśli odwołasz rezerwację, firma może go zatrzymać. Jeśli odwoła ją firma, oddaje całą wpłaconą kwotę." };
 export const depositWords = kind => WORDS[kind] || WORDS.zaliczka;
+const SAME_BACK = "Jeśli rezerwację odwoła firma, oddaje całą wpłaconą kwotę.";
+/** Zasady zwrotu dla klienta. Własny opis firmy nie może przemilczeć, że umówiła się inaczej, niż mówi ustawa. */
+export const refundRules = (kind, own) => !own ? depositWords(kind).note : kind === "zadatek_1x" ? `${own}\n${SAME_BACK}` : own;
+/** Zadatek, w obu odmianach: gdy odwoła klient, firma może go zatrzymać. */
+export const isKeepable = kind => kind === "zadatek" || kind === "zadatek_1x";
 
 /** Kwota w groszach albo null. Własna kwota pozycji ma pierwszeństwo: puste = zasada firmy, 0 = bez zaliczki. */
 export function depositFor(settings, item, priceGr) {

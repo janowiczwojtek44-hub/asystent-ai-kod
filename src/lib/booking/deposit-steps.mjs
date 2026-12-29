@@ -1,7 +1,7 @@
 // Ruchy firmy w sprawie zaliczki: które kolumny się zmieniają i jaka wiadomość wychodzi do klienta.
 // Bez dostępu do bazy. Wizyta ma kształt z aplikacji (`toVisit`), zmiana nazwy kolumn tabeli `visits`.
 import { addDays, dayKey } from "./time.mjs";
-import { depositDueOn, depositState, depositWords, waitsForDeposit } from "./deposit.mjs";
+import { depositDueOn, depositState, depositWords, isKeepable, waitsForDeposit } from "./deposit.mjs";
 
 const OPEN = ["pending", "booked", "confirmed"];
 const UNPAID = { deposit_paid_at: null, deposit_settled_at: null, deposit_kept: false };
@@ -62,7 +62,7 @@ export function depositStep(step, visit, { settings, amountGr = null, now = new 
   }
   if (step === "unsettled") return deposit?.settledAt ? { change: { deposit_settled_at: null, deposit_kept: false }, message: null } : fail("Ta wpłata nie jest jeszcze rozliczona.");
   if (depositState(visit, now) !== "refund") return fail("Tej wpłaty nie trzeba już rozliczać.");
-  if (step === "kept" && deposit.kind !== "zadatek") return fail("Zaliczkę trzeba oddać. Zatrzymać można tylko zadatek.");
+  if (step === "kept" && !isKeepable(deposit.kind)) return fail("Zaliczkę trzeba oddać. Zatrzymać można tylko zadatek.");
   return { change: { deposit_settled_at: stamp, deposit_kept: step === "kept" }, message: null };
 }
 

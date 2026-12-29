@@ -87,7 +87,7 @@ export const settingsInput = z.object({
   remind_day: z.boolean(), remind_day_hour: z.number().int().min(7).max(20), remind_soon: z.boolean(), remind_soon_min: z.number().int().min(30).max(720), ask_review: z.boolean(), recall: z.boolean(),
   notify_owner: z.boolean(), notify_email: emailField.transform(value => value || ""), brief: z.boolean(), brief_hour: z.number().int().min(5).max(11), signature: text(300),
   deposit_mode: z.enum(["none", "percent", "fixed", "chosen"]), deposit_percent: z.number().int().min(1, "Zaliczka to co najmniej 1% ceny.").max(100, "Zaliczka to najwyżej 100% ceny."), deposit_fixed_gr: z.number().int().min(100, "Zaliczka to co najmniej 1 zł.").max(100_000_000).nullable(),
-  deposit_kind: z.enum(["zaliczka", "zadatek"]), deposit_days: z.number().int().min(0).max(30), deposit_release: z.boolean(), deposit_terms: text(600), pay_name: text(70),
+  deposit_kind: z.enum(["zaliczka", "zadatek", "zadatek_1x"]), deposit_days: z.number().int().min(0).max(30), deposit_release: z.boolean(), deposit_terms: text(600), pay_name: text(70),
   pay_account: z.string().trim().max(60).nullable().transform((value, context) => {
     if (!value) return null;
     const account = bankAccount(value);

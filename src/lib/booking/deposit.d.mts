@@ -1,4 +1,7 @@
-export type DepositKind = "zaliczka" | "zadatek";
+/** zadatek: firma, która odwołuje, oddaje podwójnie; zadatek_1x: oddaje tę samą kwotę. */
+export type DepositKind = "zaliczka" | "zadatek" | "zadatek_1x";
+export declare function refundRules(kind: DepositKind | null | undefined, own?: string): string;
+export declare function isKeepable(kind: DepositKind | null | undefined): boolean;
 export type DepositMode = "none" | "percent" | "fixed" | "chosen";
 /** Zaliczka przypięta do rezerwacji. Terminy puste = jeszcze się nie wydarzyło. */
 export type Deposit = { gr: number; kind: DepositKind; askedAt: string | null; dueOn: string | null; sentAt: string | null; paidAt: string | null; settledAt: string | null; kept: boolean };
