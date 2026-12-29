@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { boardRange, daySpan, layoutColumn, staySpan } from "../src/lib/booking/layout.mjs";
+import { boardRange, columnMin, daySpan, layoutColumn, staySpan } from "../src/lib/booking/layout.mjs";
 import { skyColor, skyGradient, skyPhase, skyStops, sunTimes } from "../src/lib/ui/sky.mjs";
 
 const visit = (startsAt, endsAt) => ({ startsAt, endsAt });
@@ -26,6 +26,14 @@ test("overlapping visits get lanes, separate ones keep full width", () => {
   const by = Object.fromEntries(placed.map(item => [item.id, [item.lane, item.lanes]]));
   assert.deepEqual(by, { a: [0, 2], b: [1, 2], c: [1, 2], d: [0, 1] });
   assert.deepEqual(layoutColumn([]), []);
+});
+
+test("a day in the week view is wide enough for a name in every lane", () => {
+  const at = (...spans) => layoutColumn(spans.map(([from, to]) => ({ from, to })));
+  assert.equal(columnMin([]), 0, "an empty day keeps the usual width");
+  assert.equal(columnMin(at([540, 600], [600, 660])), 0, "visits one after another need no extra room");
+  assert.equal(columnMin(at([540, 660], [600, 690])), 124);
+  assert.equal(columnMin(at([540, 660], [540, 600], [570, 630], [720, 780])), 186, "the busiest hour decides");
 });
 
 test("a stay runs from its arrival column to its departure column", () => {

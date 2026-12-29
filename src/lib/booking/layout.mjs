@@ -32,6 +32,12 @@ export function layoutColumn(items) {
   return placed;
 }
 
+/** Najmniejsza szerokość dnia w tygodniu, w pikselach: każda z wizyt o tej samej godzinie dostaje miejsce na imię. 0 = wystarczy zwykła szerokość. */
+export function columnMin(items) {
+  const lanes = Math.max(1, ...items.map(item => item.lanes));
+  return lanes > 1 ? lanes * 62 : 0;
+}
+
 /** Pobyt na siatce dni: numer pierwszej kolumny i liczba kolumn, od popołudnia przyjazdu do rana wyjazdu. */
 export function staySpan(visit, firstDay, days) {
   const arrival = dayKey(visit.startsAt), departure = dayKey(Date.parse(visit.endsAt) - (minutesOfDay(visit.endsAt) === 0 ? 1 : 0));

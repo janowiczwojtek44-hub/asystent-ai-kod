@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
-import { boardRange } from "@/lib/booking/layout.mjs";
+import { boardRange, columnMin } from "@/lib/booking/layout.mjs";
 import { columnItems, columnWindow, type BoardColumn, type BoardItem } from "@/lib/booking/board";
 import { holidayName } from "@/lib/booking/holidays.mjs";
 import { atWarsaw, dayKey, formatTime, minutesLabel, minutesOfDay, parseTime } from "@/lib/booking/time.mjs";
@@ -28,6 +28,8 @@ export default function TimeBoard({ columns, visits, busy, config, words, now, c
   const cells = useMemo(() => columns.map(column => ({ column, window: columnWindow(column, config), holiday: holidayName(column.day), ...columnItems(column, visits, config) })), [columns, visits, config]);
   const range = useMemo(() => boardRange(cells.map(cell => cell.window), cells.flatMap(cell => cell.timed)), [cells]);
   const hours = Array.from({ length: (range.to - range.from) / 60 + 1 }, (_, index) => range.from + index * 60), place = (minutes: number) => `calc(${(minutes - range.from) / 60} * var(--hour))`;
+  // W tygodniu dzień z kilkoma wizytami o tej samej godzinie jest szerszy, a reszta siatki przewija się w bok.
+  const widths = cells.map(cell => `max(var(--col-min), ${compact ? columnMin(cell.timed) : 0}px)`), todayIndex = columns.findIndex(column => column.day === today);
   const pause = [parseTime(config.settings?.break_start), parseTime(config.settings?.break_end)] as const, sun = sunTimes(columns[Math.floor(columns.length / 2)]?.day || today);
   const inside = (minutes: number) => minutes >= range.from && minutes <= range.to, showNow = columns.some(column => column.day === today) && inside(minute);
 
@@ -37,6 +39,14 @@ export default function TimeBoard({ columns, visits, busy, config, words, now, c
     const view = body.current?.closest<HTMLElement>(".cal-scroll");
     if (view && start.current.showNow && view.scrollHeight > view.clientHeight + 40) view.scrollTop = Math.max(0, start.current.part * view.scrollHeight - view.clientHeight / 3);
   }, []);
+  // Gdy tydzień nie mieści się na szerokość, zaczynamy od dzisiaj, a nie od poniedziałku. Wizyty mogą doczytać się później, więc czekamy na pierwszy taki układ.
+  const aligned = useRef(false), layout = widths.join(" ");
+  useEffect(() => {
+    const view = body.current?.closest<HTMLElement>(".cal-scroll"), column = body.current?.querySelectorAll<HTMLElement>("[data-column]")[todayIndex], first = body.current?.querySelector<HTMLElement>("[data-column]");
+    if (aligned.current || !compact || !view || !column || !first || view.scrollWidth <= view.clientWidth + 1) return;
+    aligned.current = true;
+    view.scrollLeft = column.offsetLeft - first.offsetLeft;
+  }, [compact, layout, todayIndex]);
 
   const pointAt = (event: { clientX: number; clientY: number }, offset = 0) => {
     const nodes = [...(body.current?.querySelectorAll<HTMLElement>("[data-column]") || [])], node = nodes.find(item => { const box = item.getBoundingClientRect(); return event.clientX >= box.left && event.clientX < box.right; });
@@ -69,7 +79,7 @@ export default function TimeBoard({ columns, visits, busy, config, words, now, c
   };
 
   const sky = columns[Math.floor(columns.length / 2)]?.day || today, solo = columns.length === 1 && !columns[0].resourceId && !cells[0].holiday && Boolean(cells[0].window);
-  return <div className={`cal-board ${compact ? "is-compact" : ""} ${drag ? "is-dragging" : ""} ${columns.length > 7 ? "is-wide" : ""}`} style={css({ "--cols": columns.length })}>
+  return <div className={`cal-board ${compact ? "is-compact" : ""} ${drag ? "is-dragging" : ""} ${columns.length > 7 ? "is-wide" : ""}`} style={css({ "--tracks": widths.map(width => `minmax(${width}, 1fr)`).join(" "), "--board-min": `calc(var(--gutter) + ${widths.join(" + ")})` })}>
     <div className="cal-board-scroll">
       {!solo && <div className="cal-board-head">
         <span className="cal-corner" />
@@ -122,9 +132,10 @@ function Item({ item, config, words, place, range, compact, ghosted, past, done,
   const time = visit ? formatTime(visit.startsAt) : minutesLabel(item.from), person = visit?.resourceId ? config.resources.find(resource => resource.id === visit.resourceId)?.name : "";
   const title = visit ? visit.kind === "block" ? visit.title || "Wolne" : visit.who || visit.title || "Bez nazwiska" : service!.name, detail = visit ? visit.kind === "block" ? "" : visit.who ? visit.title : "" : `${group!.taken}/${service!.capacity} zapisanych`;
   const state = visit ? visit.status : group!.visits.length ? "booked" : "empty", label = visit && visit.kind !== "block" ? visitLabel(visit, words) : "";
-  return <button type="button" className={`cal-item is-${state} ${visit?.kind === "block" ? "is-block" : ""} ${group ? "is-group" : ""} ${length < 40 ? "is-short" : length < 56 ? "is-mid" : ""} ${compact && item.lanes > 1 ? "is-narrow" : ""} ${ghosted ? "is-ghosted" : ""} ${past ? "is-past" : ""} ${done && visit?.kind !== "block" ? "is-running" : ""}`}
+  const name = [time, title, detail, label].filter(Boolean).join(", ");
+  return <button type="button" className={`cal-item is-${state} ${visit?.kind === "block" ? "is-block" : ""} ${group ? "is-group" : ""} ${length < 40 ? "is-short" : length < 56 ? "is-mid" : length < 75 ? "is-hour" : ""} ${compact && item.lanes > 1 ? "is-narrow" : ""} ${ghosted ? "is-ghosted" : ""} ${past ? "is-past" : ""} ${done && visit?.kind !== "block" ? "is-running" : ""}`}
     style={css({ top: place(Math.max(item.from, range.from)), height: `calc(${length / 60} * var(--hour) - 2px)`, left: `calc(${(item.lane / item.lanes) * 100}% + 2px)`, width: `calc(${100 / item.lanes}% - 5px)`, "--done": `${Math.round(done * 100)}%`, "--tone": tone === null ? "var(--ink-3)" : `var(--tone-${tone})` })}
-    aria-label={`${time}, ${title}${detail ? `, ${detail}` : ""}${label ? `, ${label}` : ""}`} {...events}>
+    aria-label={name} title={compact ? name : undefined} {...events}>
     <span className="cal-item-time">{time}{visit?.attention && <em aria-hidden="true" />}</span>
     <strong>{title}</strong>
     {detail && <span className="cal-item-detail">{detail}</span>}

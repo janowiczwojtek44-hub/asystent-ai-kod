@@ -78,10 +78,10 @@ html[data-theme="light"] {
 .cal-strip button:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 
 /* ---------- Siatka godzin ---------- */
-.cal-board { --hour: 64px; --gutter: 58px; --col-min: 0px; background: var(--surface); }
-.cal-board.is-wide { width: max-content; min-width: 100%; }
-.cal-board-head, .cal-allday, .cal-board-body { display: grid; grid-template-columns: var(--gutter) repeat(var(--cols), minmax(var(--col-min), 1fr)); }
-.cal-board-head { position: sticky; top: 0; z-index: 6; border-bottom: 1px solid var(--line); background: var(--surface); }
+/* Szerokość dni liczy time-board.tsx. Gdy nie mieszczą się w karcie, siatka przewija się w bok, a godziny zostają po lewej. */
+.cal-board { --hour: 64px; --gutter: 58px; --col-min: 0px; min-width: var(--board-min); background: var(--surface); }
+.cal-board-head, .cal-allday, .cal-board-body { display: grid; grid-template-columns: var(--gutter) var(--tracks); }
+.cal-board-head { position: sticky; top: 0; z-index: 9; border-bottom: 1px solid var(--line); background: var(--surface); }
 .cal-col-head { display: grid; justify-items: start; align-content: center; gap: 1px; min-width: 0; min-height: 46px; padding: 6px 10px; border: 0; border-left: 1px solid var(--line); color: var(--ink); background: none; text-align: left; }
 .cal-col-head strong { max-width: 100%; overflow: hidden; font-size: 13.5px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
 .cal-col-head small { max-width: 100%; overflow: hidden; color: var(--ink-3); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
@@ -93,7 +93,7 @@ button.cal-col-head:hover { background: var(--hover-soft); }
 .cal-allday > div { display: grid; gap: 2px; min-width: 0; padding: 4px; border-left: 1px solid var(--line); }
 .cal-allday button { min-height: 26px; padding: 0 8px; overflow: hidden; border: 0; border-radius: 5px; color: var(--ink-2); background: var(--surface-3); font-size: 12.5px; font-weight: 600; text-align: left; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
 .cal-board-body { position: relative; margin: 12px 0; }
-.cal-gutter { position: relative; }
+.cal-gutter, .cal-corner { position: sticky; left: 0; z-index: 7; background: var(--surface); }
 .cal-gutter span { position: absolute; right: 10px; color: var(--ink-3); font-size: 12px; font-variant-numeric: tabular-nums; transform: translateY(-50%); }
 .cal-gutter b { position: absolute; right: 6px; z-index: 2; padding: 1px 5px; border-radius: 4px; color: #fff; background: var(--accent); font-size: 11.5px; font-variant-numeric: tabular-nums; transform: translateY(-50%); }
 html[data-theme="dark"] .cal-gutter b { color: #0b0b0c; }
@@ -136,11 +136,12 @@ html[data-theme="dark"] .cal-gutter b { color: #0b0b0c; }
 .cal-board.is-dragging, .cal-board.is-dragging * { cursor: grabbing; user-select: none; }
 .cal-board.is-compact .cal-item { padding-left: 9px; padding-right: 4px; }
 .cal-item.is-narrow, .cal-board.is-compact .cal-item.is-narrow { padding: 4px 2px 0 7px; }
-.cal-item.is-narrow strong { flex: 0 1 auto; font-size: 12px; line-height: 1.25; white-space: normal; overflow-wrap: anywhere; }
+/* Nazwisko łamie się tylko między słowami. Za długie słowo kończy się wielokropkiem. */
+.cal-item.is-narrow strong { flex: 0 1 auto; font-size: 12px; line-height: 1.25; white-space: normal; }
 .cal-item.is-short.is-narrow strong { white-space: nowrap; }
 .cal-item.is-narrow .cal-item-time, .cal-item.is-narrow .cal-item-detail { display: none; }
+.cal-board.is-compact { --col-min: 78px; }
 .cal-board.is-wide { --col-min: 140px; }
-.cal-board.is-wide .cal-gutter, .cal-board.is-wide .cal-corner { position: sticky; left: 0; z-index: 7; background: var(--surface); }
 
 /* ---------- Grafik noclegów ---------- */
 .cal-rooms { --day-w: 46px; --name-w: 168px; background: var(--surface); }
@@ -520,8 +521,7 @@ button.cal-reminder-who { cursor: pointer; }
 
   .cal-board { --hour: 60px; --gutter: 54px; --col-min: 128px; }
   .cal-board.is-compact { --col-min: 104px; }
-  .cal-board { width: max-content; min-width: 100%; }
-  .cal-gutter, .cal-corner { position: sticky; left: 0; z-index: 7; background: var(--surface); }
+  .cal-item.is-hour .cal-item-detail ~ .cal-item-detail { display: none; }
   .cal-gutter span { right: 7px; }
   .cal-rooms { --day-w: 42px; --name-w: 112px; }
   .cal-rooms-name { padding: 6px 10px; }
