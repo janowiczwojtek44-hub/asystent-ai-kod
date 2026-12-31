@@ -64,13 +64,11 @@ test("admin user rows can assign a time-limited package and overview hides organ
   assert.doesNotMatch(adminOverview, /admin-org-stats|admin-access-form|row\.organization_name/);
 });
 
-test("signup asks for first and last name and the admin list shows them", async () => {
+test("signup asks only for e-mail and password, and the admin list falls back to the e-mail", async () => {
   const signupRoute = await readFile(new URL("../src/app/auth/signup/route.ts", import.meta.url), "utf8");
   const nameMigration = await readFile(new URL("../supabase/migrations/0077_admin_users_full_name.sql", import.meta.url), "utf8");
-  assert.match(authPanel, /autoComplete="given-name"/);
-  assert.match(authPanel, /data: \{ first_name:/);
-  assert.match(signupRoute, /first_name: firstName/);
-  assert.match(adminUsers, /full_name/);
+  for (const source of [authPanel, signupRoute]) assert.doesNotMatch(source, /first_name|last_name/);
+  assert.match(adminUsers, /row\.full_name\?\.trim\(\) \|\| row\.email/);
   assert.match(adminUsers, /aria-expanded=\{open\}/);
   assert.match(nameMigration, /not exists\(select 1 from public\.system_admins/);
   assert.match(nameMigration, /from public, anon, authenticated/);

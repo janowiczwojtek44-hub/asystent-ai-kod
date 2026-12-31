@@ -31,7 +31,6 @@
 .adm-user.is-blocked .adm-avatar { background: color-mix(in srgb, var(--danger) 14%, transparent); color: var(--danger); }
 .adm-user-who { display: grid; min-width: 0; }
 .adm-user-who strong { overflow: hidden; color: var(--ink); font-size: 15px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
-.adm-user-who strong.is-missing { color: var(--ink-3); font-weight: 550; font-style: italic; }
 .adm-user-who small { overflow: hidden; color: var(--ink-3); font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
 .adm-pkg { display: inline-grid; justify-self: start; max-width: 100%; padding: 4px 10px; border: 1px dashed var(--line-strong); border-radius: 10px; color: var(--ink-3); font-size: 13px; font-weight: 600; }
 .adm-pkg.has { border: 1px solid var(--accent-line); background: var(--accent-soft); color: var(--accent-ink); }
@@ -150,7 +149,3 @@
   .pkg-fields { grid-template-columns: minmax(0, 1fr); }
   .pkg-step { padding: 14px; }
 }
-
-/* Rejestracja: imię i nazwisko obok siebie. */
-.auth-name-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
-@media (max-width: 420px) { .auth-name-row { grid-template-columns: minmax(0, 1fr); } }

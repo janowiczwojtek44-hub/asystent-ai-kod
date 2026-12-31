@@ -402,6 +402,11 @@ legend { padding: 0 6px; color: var(--ink-2); font-size: 12.5px; font-weight: 60
 .auth-tabs button.selected { color: var(--accent-ink); background: var(--surface); box-shadow: var(--shadow-soft); }
 .auth-form { display: grid; gap: 14px; text-align: left; }
 .auth-form .primary-button, .auth-submit { width: 100%; }
+/* 16 px, bo przy mniejszych literach iPhone sam przybliża ekran po dotknięciu pola. */
+.auth-form input:not([type=checkbox]) { min-height: 46px; font-size: 16px; }
+.auth-secret { position: relative; display: grid; gap: 6px; min-width: 0; }
+.auth-form .auth-secret input { padding-right: 78px; }
+.auth-secret button { position: absolute; right: 3px; bottom: 1px; min-width: 66px; min-height: 44px; border: 0; border-radius: 8px; color: var(--accent-ink); background: transparent; font-size: 14px; font-weight: 600; cursor: pointer; }
 
 .company-readonly-list {
   border: 1px solid var(--line);

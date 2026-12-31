@@ -31,7 +31,8 @@ function initials(row: AdminUser) {
   const parts = source.split(/[\s@.]+/).filter(Boolean);
   return ((parts[0]?.[0] || "?") + (row.full_name && parts[1] ? parts[1][0] : "")).toUpperCase();
 }
-function displayName(row: AdminUser) { return row.full_name?.trim() || "Bez imienia i nazwiska"; }
+/** Imię i nazwisko mają tylko konta sprzed skrócenia rejestracji. Nowe rozpoznaje się po adresie e-mail. */
+function displayName(row: AdminUser) { return row.full_name?.trim() || row.email || "Brak e-maila"; }
 
 export default function AdminUsers() {
   const [ask, confirmDialog] = useConfirm();
@@ -153,7 +154,7 @@ export default function AdminUsers() {
         return <article key={row.user_id} className={`adm-user ${open ? "is-open" : ""} ${row.is_blocked ? "is-blocked" : ""}`}>
           <button type="button" className="adm-user-row" aria-expanded={open} aria-controls={`user-${row.user_id}`} onClick={() => setOpenId(open ? "" : row.user_id)}>
             <span className="adm-avatar" aria-hidden="true">{initials(row)}</span>
-            <span className="adm-user-who"><strong className={row.full_name ? "" : "is-missing"}>{displayName(row)}</strong><small>{row.email || "brak e-maila"}</small></span>
+            <span className="adm-user-who"><strong>{displayName(row)}</strong>{row.full_name?.trim() && <small>{row.email || "brak e-maila"}</small>}</span>
             <span className={`adm-pkg ${row.current_package ? "has" : ""}`}>{row.current_package || "Bez pakietu"}{row.package_ends_at ? <small>do {day(row.package_ends_at)}</small> : null}</span>
             <span className="adm-user-meta">{row.is_blocked ? <span className="adm-status blocked">Zablokowane</span> : <span className="adm-status">Od {day(row.created_at)}</span>}</span>
             <span className="adm-chevron" aria-hidden="true" />

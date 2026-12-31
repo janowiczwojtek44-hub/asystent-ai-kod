@@ -7,6 +7,7 @@ import Glyph from "@/app/booking/glyph";
 import { Identity } from "@/app/booking/identity";
 import { demoAfter, demoAnswers, demoConfig, type DemoAfter, type DemoLetter } from "@/lib/booking/demo.mjs";
 import { publicPage } from "@/lib/booking/public-page";
+import { TRIAL_DAYS } from "@/lib/ai/allowance-view.mjs";
 import { tradeByKey } from "@/lib/trades/presets.mjs";
 
 const CONTACT = { name: "Karolina Maj", phone: "600 100 200", email: "karolina@example.com", marketing: true };
@@ -33,6 +34,7 @@ function Owner({ after, words, stays }: { after: DemoAfter | null; words: { nom:
     <h3>{after ? "A to stało się u Ciebie" : "A to stanie się u Ciebie"}</h3>
     <ol>{steps.map((step, index) => <li key={`${index}${after ? "+" : ""}`} style={{ "--i": index } as React.CSSProperties}><p className="after-when">{step.when}</p><div><h4>{step.title}</h4>{step.body || <p>{step.plan}</p>}</div></li>)}</ol>
     <p className="after-foot">Przypomnienia, opinie i zaproszenia włączasz osobno, każde jednym przełącznikiem.</p>
+    {after && <div className="after-join"><p><b>Tak samo może być u Ciebie.</b> {TRIAL_DAYS} dni za darmo, bez karty.</p><a className="primary-button" href="#zaloz-konto">Załóż konto</a></div>}
   </div>;
 }
 
@@ -51,7 +53,8 @@ export default function DemoBooking({ trade }: { trade: string }) {
       {after ? <div className="book is-preview demo-done"><Identity company={page} day={after.day} minutes={after.minutes} heading={false} />
         <div className="demo-ok"><span><Glyph name="check" size={22} /></span><h3>Termin jest Twój</h3><p><b>{after.title}</b>{after.when}</p>
           <p>Klient dostaje taki sam widok z linkiem. Może z niego {page.stays ? "odwołać pobyt" : "zmienić lub odwołać termin"} albo zapisać go w kalendarzu telefonu.</p>
-          <div className="demo-next"><button type="button" className="primary-button demo-look" onClick={() => owner.current?.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })}>Zobacz, co widzisz Ty</button>
+          <div className="demo-next"><a className="primary-button" href="#zaloz-konto">Chcę tak u siebie</a>
+            <button type="button" className="secondary-button demo-look" onClick={() => owner.current?.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })}>Zobacz, co widzisz Ty</button>
             <button type="button" className="secondary-button" onClick={() => { setAfter(null); setRound(round + 1); }}>Zacznij od nowa</button></div></div></div>
         : <BookingPage key={round} page={page} nowIso={now.toISOString()} preview source={source} />}
     </div>

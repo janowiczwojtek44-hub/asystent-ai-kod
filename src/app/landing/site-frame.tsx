@@ -16,8 +16,8 @@ export function SiteHeader({ signedIn = false }: { signedIn?: boolean }) {
 }
 
 /** Hasło, zachęta i przycisk: to samo miejsce na stronie głównej i na stronach branż. */
-export function Intro({ title, lead, call = "Zarezerwuj wizytę", children }: { title: string; lead: string; call?: string; children?: ReactNode }) {
+export function Intro({ title, lead, call = "Zarezerwuj wizytę", price = "", children }: { title: string; lead: string; call?: string; price?: string; children?: ReactNode }) {
   return <><h1>{tidy(title)}</h1><p>{tidy(lead)}</p>
     <div className="ds-cta"><a className="site-go" href="#zaloz-konto">Wypróbuj {TRIAL_DAYS} dni za darmo</a><a href="#proba">{call} na próbę</a></div>
-    <p className="ds-fine">Bez karty. Automat włączasz, kiedy chcesz.</p>{children}</>;
+    <p className="ds-fine">Bez karty.{price && ` Potem od ${price} miesięcznie.`} Automat włączasz, kiedy chcesz.</p>{children}</>;
 }

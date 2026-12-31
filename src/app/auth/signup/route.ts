@@ -9,9 +9,7 @@ export async function POST(request: NextRequest) {
   const form = await request.formData().catch(() => new FormData());
   const email = String(form.get("email") || "");
   const password = String(form.get("password") || "");
-  const firstName = String(form.get("first_name") || "").trim().slice(0, 80);
-  const lastName = String(form.get("last_name") || "").trim().slice(0, 80);
-  if (!email || password.length < 8 || !firstName || !lastName) return NextResponse.redirect(new URL("/?auth=invalid", request.url), 303);
-  const { error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: new URL("/auth/callback", request.url).toString(), data: { first_name: firstName, last_name: lastName, full_name: `${firstName} ${lastName}` } } });
+  if (!email || password.length < 8) return NextResponse.redirect(new URL("/?auth=invalid", request.url), 303);
+  const { error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: new URL("/auth/callback", request.url).toString() } });
   return NextResponse.redirect(new URL(error ? "/?auth=error" : "/?auth=check-email", request.url), 303);
 }

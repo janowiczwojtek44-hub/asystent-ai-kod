@@ -19,6 +19,9 @@ const PLAN = [["9:00", "Koloryzacja, Anna Kowal", "Kolor: 7.1 i 8.0"], ["11:30",
 // Ta sama funkcja, z której powstają Statystyki, więc przykład wygląda jak w aplikacji.
 const CHANNELS = moneyByChannel([["instagram", 31, 420000], ["google", 18, 265000], ["email", 9, 148000], ["plakat", 4, 52000]].map(([channel, visits, revenue_gr]) => ({ channel: String(channel), visits: Number(visits), revenue_gr: Number(revenue_gr) }))), [BEST] = CHANNELS;
 
+/** Tyle wycinków widać od razu. Reszta czeka pod jednym kliknięciem, bo na telefonie wszystkie zajmowały ponad pięć ekranów. */
+const FIRST = ["Wszystkie wiadomości w jednej skrzynce", "Odwołana wizyta sama szuka następnej osoby", "Oferta z Twojego cennika"];
+
 /** Wycinki aplikacji. Każdy wygląda jak to, czym jest: skrzynka, poprawiony szkic, kartka oferty, post, statystyki i poranny e-mail. */
 const SCENES = [
   { title: "Wszystkie wiadomości w jednej skrzynce", body: "E-mail, WhatsApp, Messenger, Instagram i komentarze z Facebooka. Asystent układa je według spraw i od razu pisze odpowiedź. Prywatnych rozmów, które wskażesz, nie rusza.",
@@ -42,10 +45,14 @@ const SCENES = [
     scene: <div className="sc-mail"><p><b>Plan na dziś: 3 wizyty, pierwsza o 9:00</b><small>do Ciebie, 7:00</small></p><ul>{PLAN.map(([time, who, note]) => <li key={time}><b>{time}</b><span>{who}{note && <small>{note}</small>}</span></li>)}</ul></div> },
 ];
 
+const Rows = ({ items }: { items: typeof SCENES }) => <div className="sc-rows">{items.map(item => <article key={item.title}><div><h3>{tidy(item.title)}</h3><p>{tidy(item.body)}</p></div><div className="sc" aria-label={`Przykład: ${item.title.toLowerCase()}`} role="img">{item.scene}</div></article>)}</div>;
+
 export default function Scenes() {
+  const rest = SCENES.filter(item => !FIRST.includes(item.title));
   return <section className="site-part" id="reszta" aria-labelledby="scenes-title"><div className="site-in">
     <h2 id="scenes-title">Reszta dnia też mieści się w jednym miejscu</h2>
-    <div className="sc-rows">{SCENES.map(item => <article key={item.title}><div><h3>{tidy(item.title)}</h3><p>{tidy(item.body)}</p></div><div className="sc" aria-label={`Przykład: ${item.title.toLowerCase()}`} role="img">{item.scene}</div></article>)}</div>
+    <Rows items={SCENES.filter(item => FIRST.includes(item.title))} />
+    <details className="sc-more"><summary>Zobacz jeszcze: posty, statystyki, plan dnia i naukę Twojego stylu</summary><Rows items={rest} /></details>
     <p className="site-more">{tidy("Do tego kartoteka klientów z historią wizyt, grafik zespołu, prośby o opinie w Google i plakat z kodem QR.")}</p>
   </div></section>;
 }

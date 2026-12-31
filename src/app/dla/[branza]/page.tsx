@@ -2,9 +2,11 @@ import "@/app/landing/landing.css";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { startingPrice } from "@/app/landing/compare-plans";
 import DayList from "@/app/landing/day-list";
 import DayStory from "@/app/landing/day-story";
 import Login from "@/app/landing/login";
+import { loadOffers } from "@/app/landing/offers";
 import { Faq, LastCall, Plans, Trades } from "@/app/landing/parts";
 import ReadyMade from "@/app/landing/ready-made";
 import { Intro, SiteHeader } from "@/app/landing/site-frame";
@@ -30,10 +32,10 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 export default async function TradePage({ params }: Params) {
   const story = storyByKey((await params).branza);
   if (!story) notFound();
-  const { user } = await getSession(), call = bookCall(tradeByKey(story.key)), street = streetFor(story.key), shops = street.map(key => storyByKey(key)!).map(({ key, chip, open }) => ({ key, chip, open }));
+  const [{ user }, offers] = await Promise.all([getSession(), loadOffers()]), call = bookCall(tradeByKey(story.key)), street = streetFor(story.key), shops = street.map(key => storyByKey(key)!).map(({ key, chip, open }) => ({ key, chip, open }));
   return <TradeChoice initial={story.key}><main className="site">
     <SiteHeader signedIn={Boolean(user)} />
-    <DayStory stories={[{ key: story.key, chip: story.chip, open: story.open, moments: story.moments }]} shops={shops}><Intro title={story.heading} lead={story.lead} call={call} /></DayStory>
+    <DayStory stories={[{ key: story.key, chip: story.chip, open: story.open, moments: story.moments }]} shops={shops}><Intro title={story.heading} lead={story.lead} call={call} price={startingPrice(offers)} /></DayStory>
     <section className="site-part" id="doba" aria-labelledby="day-title"><div className="site-in">
       <h2 id="day-title">Doba {story.who}, godzina po godzinie</h2>
       <p className="site-lead">Ty robisz swoje, a w tym samym czasie asystent robi resztę.</p>

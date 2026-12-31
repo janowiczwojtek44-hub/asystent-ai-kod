@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { callbackPath } from "@/lib/auth/callback-path.mjs";
 import { createClient } from "@/lib/supabase/server";
 export async function GET(request: NextRequest) {
   const code = request.nextUrl.searchParams.get("code");
@@ -9,7 +10,8 @@ export async function GET(request: NextRequest) {
   const supabase = await createClient();
   if (code && supabase) {
     const { data, error } = await supabase.auth.exchangeCodeForSession(code);
-    if (!error && data.session) return NextResponse.redirect(new URL(type === "recovery" ? "/auth/update-password" : "/", request.url));
+    const redirectType = (data as { redirectType?: string | null }).redirectType;
+    return NextResponse.redirect(new URL(callbackPath({ signedIn: !error && Boolean(data.session), type, redirectType, errorCode: error?.code }), request.url));
   }
   return NextResponse.redirect(new URL("/?auth=error", request.url));
 }

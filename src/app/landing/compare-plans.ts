@@ -1,6 +1,11 @@
 export type Offer = { id: string; name: string; price: string; description: string; features: string[]; answers?: number };
 
 const amount = (offer: Offer) => Number.parseFloat(offer.price.replace(/\s/g, "").replace(",", ".")) || 0;
+/** Cena najtańszego planu na górę strony. Pusta, gdy żaden plan nie ma kwoty. */
+export function startingPrice(offers: Offer[]) {
+  return comparePlans(offers.filter(offer => amount(offer) > 0))[0]?.value || "";
+}
+
 /** Od najtańszego. Droższy plan pokazuje tylko to, co ma ponad tańszy, zamiast powtarzać całą listę. */
 export function comparePlans(offers: Offer[]) {
   const sorted = [...offers].sort((left, right) => amount(left) - amount(right));
